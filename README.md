@@ -36,3 +36,15 @@ Data is stored in `data/db.json`. It's created from `src/lib/seed.ts` on first r
 3. **Pick providers** for SMS OTP, payment gateway, routing/geocoding and notifications. Each one has a single hook point (see `TODO`s).
 4. **Run background jobs on a durable queue.** The retry/expiry worker currently runs when merchant or admin dashboards poll.
 5. **Get CA and legal sign-off** on commission, tax and invoicing, and on the cancellation and refund policies.
+
+## Live storefront theme (`prostack-theme/`)
+
+The customer website that is live today runs on ProStack. `prostack-theme/` is a copy of its theme (layout, sections, snippets, templates, config, locales, CSS/JS assets), exported from the ProStack code editor. Product photos and store data stay on ProStack.
+
+Key custom files:
+- `sections/hero.liquid`: home page (Groceries / Food).
+- `sections/dd-delivery-address.liquid` with `templates/page.delivery-address.json`: login gate, saved addresses with map pin, "Deliver here" → checkout.
+- `layout/theme.liquid`: app-style bottom tab bar and the checkout-flow script.
+- `sections/main-register.liquid`: sign-up with mobile number.
+
+Edits are made in ProStack; re-export to keep this folder in sync.

@@ -1,0 +1,59 @@
+{%- comment -%}
+  The trail from Home to the current page. Reads the page type and the page's own objects;
+  prints nothing on the home page. The platform adds the matching BreadcrumbList data.
+  Parameters: none.
+  Usage: {% render 'breadcrumbs' %}
+{%- endcomment -%}
+{%- unless request.page_type == 'index' -%}
+  {%- liquid
+    assign current_title = page_title
+    assign middle_title = ''
+    assign middle_url = ''
+    case request.page_type
+      when 'product'
+        assign current_title = product.title
+        if collection != blank and collection.url != blank
+          assign middle_title = collection.title
+          assign middle_url = collection.url
+        elsif marketplace.enabled and product.seller != blank
+          assign middle_title = product.seller.name
+          assign middle_url = product.seller.url
+        endif
+      when 'collection'
+        assign current_title = collection.title
+        assign middle_title = 'collection.all_collections' | t
+        assign middle_url = routes.collections_url
+      when 'list-collections'
+        assign current_title = 'collection.all_collections' | t
+      when 'page'
+        assign current_title = page.title
+      when 'blog'
+        assign current_title = blog.title
+      when 'article'
+        assign current_title = article.title
+        assign middle_title = blog.title
+        assign middle_url = blog.url
+      when 'search'
+        assign current_title = 'search.title' | t
+      when 'cart'
+        assign current_title = 'cart.title' | t
+      when 'sellers'
+        assign current_title = 'sellers.title' | t
+      when 'seller'
+        assign current_title = seller.name
+        assign middle_title = 'sellers.title' | t
+        assign middle_url = routes.sellers_url | default: marketplace.sellers_url
+      when '404'
+        assign current_title = 'errors.not_found' | t
+    endcase
+  -%}
+  <nav class="breadcrumbs" aria-label="{{ 'accessibility.breadcrumbs' | t }}">
+    <ol class="breadcrumbs__list" role="list">
+      <li class="breadcrumbs__item"><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
+      {%- if middle_title != blank and middle_url != blank -%}
+        <li class="breadcrumbs__item"><a href="{{ middle_url }}">{{ middle_title | escape }}</a></li>
+      {%- endif -%}
+      <li class="breadcrumbs__item" aria-current="page">{{ current_title | escape }}</li>
+    </ol>
+  </nav>
+{%- endunless -%}

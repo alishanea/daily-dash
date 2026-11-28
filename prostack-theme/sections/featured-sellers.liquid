@@ -1,0 +1,513 @@
+
+{%- comment -%}
+  DailyDash Featured Sellers
+  Displays marketplace sellers with their banner, logo,
+  product count and featured products.
+{%- endcomment -%}
+
+{%- if marketplace.enabled -%}
+
+{%- liquid
+  assign s = section.settings
+  assign pool = marketplace.sellers
+
+  if s.order == 'most_products'
+    assign pool = marketplace.sellers | sort: 'products_count' | reverse
+  elsif s.order == 'newest'
+    assign pool = marketplace.sellers | sort: 'joined_at' | reverse
+  elsif s.order == 'name'
+    assign pool = marketplace.sellers | sort: 'name'
+  endif
+
+  assign handles = s.handles | strip | replace: ' ', '' | split: ','
+  assign use_handles = false
+
+  if s.order == 'handles' and handles.size > 0
+    assign use_handles = true
+  endif
+
+  assign t_title = s.heading | escape
+  assign t_sub = s.subheading | escape
+  assign t_eyebrow = s.eyebrow | escape
+
+  assign all_url = ''
+  if s.show_view_all
+    assign all_url = marketplace.sellers_url
+  endif
+
+  assign t_link = 'sellers.view_all' | t
+
+  assign slide_class = 'grid__item'
+  if s.layout == 'slider'
+    assign slide_class = 'slider__slide'
+  endif
+-%}
+
+{%- capture cards -%}
+
+  {%- if use_handles -%}
+
+    {%- for h in handles limit: s.limit -%}
+      {%- assign one = marketplace.sellers[h] -%}
+
+      {%- if one != blank -%}
+        <li class="{{ slide_class }}">
+          {% render 'seller-card',
+            seller: one,
+            show_products: s.show_products
+          %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+
+  {%- else -%}
+
+    {%- for one in pool limit: s.limit -%}
+      <li class="{{ slide_class }}">
+        {% render 'seller-card',
+          seller: one,
+          show_products: s.show_products
+        %}
+      </li>
+    {%- endfor -%}
+
+  {%- endif -%}
+
+{%- endcapture -%}
+
+{%- if cards != blank or request.design_mode -%}
+
+<section
+  class="section section--featured-sellers scheme-{{ s.color_scheme.id | default: 'scheme-1' }} dd-featured-sellers"
+  style="
+    --section-pt: {{ s.padding_top }}px;
+    --section-pb: {{ s.padding_bottom }}px;
+  "
+>
+  <div class="page-width stack dd-featured-sellers__inner">
+
+    {% render 'section-heading',
+      title: t_title,
+      subtitle: t_sub,
+      eyebrow: t_eyebrow,
+      link_url: all_url,
+      link_label: t_link,
+      align: s.heading_align
+    %}
+
+    {%- if cards == blank -%}
+
+      <div class="dd-featured-sellers__empty">
+        <p class="text-muted">
+          {{ 'sections.featured_sellers.empty' | t }}
+        </p>
+      </div>
+
+    {%- elsif s.layout == 'slider' -%}
+
+      <theme-slider class="slider slider--overlay dd-seller-slider">
+
+        <ul
+          class="slider__track"
+          role="list"
+          tabindex="0"
+          aria-label="{{ t_title | default: t_link | escape }}"
+          style="
+            --slides: {{ s.columns }};
+            --slides-tablet: 2;
+            --slides-mobile: 1.15;
+          "
+        >
+          {{ cards }}
+        </ul>
+
+        <div class="slider__controls">
+
+          <button
+            type="button"
+            class="icon-button slider__prev"
+            data-slider-prev
+            aria-label="{{ 'accessibility.previous_slide' | t }}"
+          >
+            {% render 'icon', name: 'chevron-left' %}
+          </button>
+
+          <button
+            type="button"
+            class="icon-button slider__next"
+            data-slider-next
+            aria-label="{{ 'accessibility.next_slide' | t }}"
+          >
+            {% render 'icon', name: 'chevron-right' %}
+          </button>
+
+        </div>
+
+      </theme-slider>
+
+    {%- else -%}
+
+      <ul
+        class="grid featured-sellers__grid dd-seller-grid"
+        role="list"
+        style="
+          --cols: {{ s.columns }};
+          --cols-tablet: 2;
+          --cols-mobile: 2;
+        "
+      >
+        {{ cards }}
+      </ul>
+
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- endif -%}
+{%- endif -%}
+
+
+{% stylesheet %}
+
+/* ==========================================
+   DAILYDASH FEATURED SELLERS
+   ========================================== */
+
+.dd-featured-sellers {
+  background: #ffffff;
+  padding-top: var(--section-pt, 48px);
+  padding-bottom: var(--section-pb, 48px);
+}
+
+.dd-featured-sellers__inner {
+  max-width: 1440px;
+}
+
+.dd-featured-sellers .section-heading {
+  margin-bottom: 8px;
+}
+
+/* Seller grid */
+
+.dd-seller-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dd-seller-grid .grid__item,
+.dd-seller-slider .slider__slide {
+  display: flex;
+  min-width: 0;
+}
+
+/* Seller card */
+
+.dd-featured-sellers .seller-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e7ebe5;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(20, 50, 25, 0.045);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.dd-featured-sellers .seller-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(20, 50, 25, 0.09);
+}
+
+/* Banner */
+
+.dd-featured-sellers .seller-card__banner {
+  overflow: hidden;
+}
+
+.dd-featured-sellers .seller-card__banner img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.dd-featured-sellers .seller-card:hover .seller-card__banner img {
+  transform: scale(1.04);
+}
+
+/* Seller identity */
+
+.dd-featured-sellers .seller-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.dd-featured-sellers .seller-card__details {
+  flex: 1;
+  min-width: 0;
+}
+
+.dd-featured-sellers .seller-card__name {
+  overflow: hidden;
+  color: #202820;
+  font-size: 16px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+}
+
+.dd-featured-sellers .seller-card__meta {
+  color: #727b72;
+  font-size: 12px;
+}
+
+/* Products */
+
+.dd-featured-sellers .seller-card__products {
+  padding: 0 16px 16px;
+}
+
+/* Visit store */
+
+.dd-featured-sellers .seller-card__visit {
+  color: #174c2b;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* Empty state */
+
+.dd-featured-sellers__empty {
+  padding: 32px 16px;
+  text-align: center;
+  border: 1px dashed #dce6d8;
+  border-radius: 14px;
+  background: #f7f9f5;
+}
+
+/* Slider */
+
+.dd-seller-slider .slider__track {
+  gap: 18px;
+}
+
+.dd-seller-slider .slider__controls .icon-button {
+  border: 1px solid #e2e9df;
+  background: #ffffff;
+  color: #174c2b;
+}
+
+/* Mobile */
+
+@media screen and (max-width: 749px) {
+
+  .dd-seller-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dd-seller-slider .slider__track {
+    --slides-mobile: 1.15;
+    gap: 12px;
+  }
+
+  .dd-featured-sellers .seller-card__banner img {
+    height: 110px;
+  }
+
+  .dd-featured-sellers .seller-card__identity {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .dd-featured-sellers .seller-card__name {
+    font-size: 14px;
+  }
+
+  .dd-featured-sellers .seller-card__products {
+    padding: 0 12px 12px;
+  }
+
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dd-featured-sellers .seller-card,
+  .dd-featured-sellers .seller-card__banner img {
+    transition: none;
+  }
+
+  .dd-featured-sellers .seller-card:hover {
+    transform: none;
+  }
+
+}
+
+{% endstylesheet %}
+
+
+{% schema %}
+{
+  "name": "Featured sellers",
+  "tag": "section",
+  "class": "section-featured-sellers",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows only when the Marketplace extension is on."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label above",
+      "default": "SHOP LOCAL"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Discover Stores Around You"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Text under the heading",
+      "default": "Explore trusted local businesses in your neighbourhood."
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading alignment",
+      "default": "start",
+      "options": [
+        {
+          "value": "start",
+          "label": "Start"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "order",
+      "label": "Which sellers",
+      "default": "most_products",
+      "options": [
+        {
+          "value": "most_products",
+          "label": "Most products first"
+        },
+        {
+          "value": "newest",
+          "label": "Newest first"
+        },
+        {
+          "value": "name",
+          "label": "By name"
+        },
+        {
+          "value": "handles",
+          "label": "The ones I choose"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "handles",
+      "label": "Seller handles",
+      "info": "Used with The ones I choose. Separate handles with commas."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Sellers to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "slider",
+          "label": "Slider"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_products",
+      "label": "Show a few of their products",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show All sellers link",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured sellers"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,348 @@
+{
+  "current": {
+    "social_x": "",
+    "cart_type": "drawer",
+    "font_body": "inter_n4",
+    "color_sale": "#0B5A31",
+    "color_star": "#E0A526",
+    "font_scale": 100,
+    "page_width": 1360,
+    "button_shape": "pill",
+    "font_heading": "dm_sans_n4",
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "line": "#E7E5E4",
+          "muted": "#57534E",
+          "accent": "#0E6B3B",
+          "surface": "#F5F5F4",
+          "on_accent": "#FFFFFF",
+          "background": "#FFFFFF",
+          "foreground": "#111111"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "line": "#E7E5E4",
+          "muted": "#57534E",
+          "accent": "#0E6B3B",
+          "surface": "#FFFFFF",
+          "on_accent": "#FFFFFF",
+          "background": "#F5F5F4",
+          "foreground": "#111111"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "line": "#1D7A4A",
+          "muted": "#D6E9DD",
+          "accent": "#FFFFFF",
+          "surface": "#0E6B3B",
+          "on_accent": "#094A29",
+          "background": "#094A29",
+          "foreground": "#FFFFFF"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "line": "#D6D3D1",
+          "muted": "#57534E",
+          "accent": "#111111",
+          "surface": "#E7E5E4",
+          "on_accent": "#FFFFFF",
+          "background": "#F5F5F4",
+          "foreground": "#111111"
+        }
+      }
+    },
+    "color_success": "#15803d",
+    "color_warning": "#b45309",
+    "corner_radius": 12,
+    "social_tiktok": "",
+    "badge_new_days": 14,
+    "cart_show_note": true,
+    "social_youtube": "",
+    "card_save_style": "percent",
+    "card_show_stock": true,
+    "social_facebook": "",
+    "social_linkedin": "",
+    "social_whatsapp": "",
+    "card_image_ratio": "square",
+    "card_show_rating": true,
+    "social_instagram": "",
+    "social_pinterest": "",
+    "predictive_search": true,
+    "seller_group_cart": true,
+    "card_show_wishlist": true,
+    "seller_show_rating": true,
+    "card_show_quick_add": true,
+    "font_heading_weight": "600",
+    "free_delivery_amount": 0,
+    "seller_show_on_cards": true,
+    "predictive_show_price": true,
+    "seller_show_sell_link": true,
+    "card_show_second_image": true,
+    "seller_show_on_product": true,
+    "predictive_show_sellers": true
+  },
+  "presets": {
+    "Bazaar": {
+      "social_x": "",
+      "cart_type": "drawer",
+      "font_body": "inter_n4",
+      "color_sale": "#c2410c",
+      "color_star": "#f2a516",
+      "font_scale": 100,
+      "page_width": 1360,
+      "button_shape": "pill",
+      "font_heading": "dm_sans_n4",
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "line": "#e4e4e0",
+            "muted": "#5e6066",
+            "accent": "#1f4bd8",
+            "surface": "#f5f5f3",
+            "on_accent": "#ffffff",
+            "background": "#ffffff",
+            "foreground": "#161616"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "line": "#e1e1dc",
+            "muted": "#5a5c62",
+            "accent": "#1f4bd8",
+            "surface": "#ffffff",
+            "on_accent": "#ffffff",
+            "background": "#f5f5f3",
+            "foreground": "#161616"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "line": "#33353a",
+            "muted": "#a9abb0",
+            "accent": "#8aa8ff",
+            "surface": "#202124",
+            "on_accent": "#0d1020",
+            "background": "#141517",
+            "foreground": "#f4f4f2"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "line": "#4a6fe6",
+            "muted": "#dbe3ff",
+            "accent": "#ffffff",
+            "surface": "#2d58e0",
+            "on_accent": "#1f4bd8",
+            "background": "#1f4bd8",
+            "foreground": "#ffffff"
+          }
+        }
+      },
+      "color_success": "#15803d",
+      "color_warning": "#b45309",
+      "corner_radius": 12,
+      "social_tiktok": "",
+      "badge_new_days": 14,
+      "cart_show_note": true,
+      "social_youtube": "",
+      "card_save_style": "percent",
+      "card_show_stock": true,
+      "social_facebook": "",
+      "social_linkedin": "",
+      "social_whatsapp": "",
+      "card_image_ratio": "square",
+      "card_show_rating": true,
+      "social_instagram": "",
+      "social_pinterest": "",
+      "predictive_search": true,
+      "seller_group_cart": true,
+      "card_show_wishlist": true,
+      "seller_show_rating": true,
+      "card_show_quick_add": true,
+      "font_heading_weight": "600",
+      "free_delivery_amount": 0,
+      "seller_show_on_cards": true,
+      "predictive_show_price": true,
+      "seller_show_sell_link": true,
+      "card_show_second_image": true,
+      "seller_show_on_product": true,
+      "predictive_show_sellers": true
+    },
+    "Boutique": {
+      "social_x": "",
+      "cart_type": "drawer",
+      "font_body": "nunito_n4",
+      "color_sale": "#b3361f",
+      "color_star": "#d99a1e",
+      "font_scale": 100,
+      "page_width": 1360,
+      "button_shape": "rounded",
+      "font_heading": "playfair_display_n4",
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "line": "#e6ddd3",
+            "muted": "#6b625b",
+            "accent": "#9a4a2b",
+            "surface": "#f3ede6",
+            "on_accent": "#ffffff",
+            "background": "#fbf8f4",
+            "foreground": "#1f1a17"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "line": "#e1d7cb",
+            "muted": "#645b54",
+            "accent": "#9a4a2b",
+            "surface": "#fbf8f4",
+            "on_accent": "#ffffff",
+            "background": "#f3ede6",
+            "foreground": "#1f1a17"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "line": "#4a3d35",
+            "muted": "#c9bdb1",
+            "accent": "#e9ae88",
+            "surface": "#362b25",
+            "on_accent": "#2a1a10",
+            "background": "#2a211c",
+            "foreground": "#f6f0e9"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "line": "#ad6243",
+            "muted": "#f6e2d7",
+            "accent": "#ffffff",
+            "surface": "#93452a",
+            "on_accent": "#9a4a2b",
+            "background": "#9a4a2b",
+            "foreground": "#ffffff"
+          }
+        }
+      },
+      "color_success": "#2f7a3d",
+      "color_warning": "#9a5a0b",
+      "corner_radius": 16,
+      "social_tiktok": "",
+      "badge_new_days": 14,
+      "cart_show_note": true,
+      "social_youtube": "",
+      "card_save_style": "amount",
+      "card_show_stock": true,
+      "social_facebook": "",
+      "social_linkedin": "",
+      "social_whatsapp": "",
+      "card_image_ratio": "portrait",
+      "card_show_rating": true,
+      "social_instagram": "",
+      "social_pinterest": "",
+      "predictive_search": true,
+      "seller_group_cart": true,
+      "card_show_wishlist": true,
+      "seller_show_rating": true,
+      "card_show_quick_add": true,
+      "font_heading_weight": "500",
+      "free_delivery_amount": 0,
+      "seller_show_on_cards": true,
+      "predictive_show_price": true,
+      "seller_show_sell_link": true,
+      "card_show_second_image": true,
+      "seller_show_on_product": true,
+      "predictive_show_sellers": true
+    },
+    "Night market": {
+      "social_x": "",
+      "cart_type": "drawer",
+      "font_body": "inter_n4",
+      "color_sale": "#f2875c",
+      "color_star": "#f2b53a",
+      "font_scale": 100,
+      "page_width": 1360,
+      "button_shape": "pill",
+      "font_heading": "dm_sans_n4",
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "line": "#2e2b28",
+            "muted": "#a8a29a",
+            "accent": "#e8a54b",
+            "surface": "#1d1b19",
+            "on_accent": "#1a1206",
+            "background": "#131211",
+            "foreground": "#f3efe9"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "line": "#36322e",
+            "muted": "#a6a097",
+            "accent": "#e8a54b",
+            "surface": "#25221f",
+            "on_accent": "#1a1206",
+            "background": "#1b1917",
+            "foreground": "#f3efe9"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "line": "#d9d1c6",
+            "muted": "#5f5952",
+            "accent": "#9c520e",
+            "surface": "#e8e2d9",
+            "on_accent": "#ffffff",
+            "background": "#f3efe9",
+            "foreground": "#161412"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "line": "#d8923a",
+            "muted": "#3f2c0c",
+            "accent": "#1a1206",
+            "surface": "#eeb565",
+            "on_accent": "#f3efe9",
+            "background": "#e8a54b",
+            "foreground": "#1a1206"
+          }
+        }
+      },
+      "color_success": "#5cc489",
+      "color_warning": "#f0b44c",
+      "corner_radius": 10,
+      "social_tiktok": "",
+      "badge_new_days": 14,
+      "cart_show_note": true,
+      "social_youtube": "",
+      "card_save_style": "percent",
+      "card_show_stock": true,
+      "social_facebook": "",
+      "social_linkedin": "",
+      "social_whatsapp": "",
+      "card_image_ratio": "square",
+      "card_show_rating": true,
+      "social_instagram": "",
+      "social_pinterest": "",
+      "predictive_search": true,
+      "seller_group_cart": true,
+      "card_show_wishlist": true,
+      "seller_show_rating": true,
+      "card_show_quick_add": true,
+      "font_heading_weight": "600",
+      "free_delivery_amount": 0,
+      "seller_show_on_cards": true,
+      "predictive_show_price": true,
+      "seller_show_sell_link": true,
+      "card_show_second_image": true,
+      "seller_show_on_product": true,
+      "predictive_show_sellers": true
+    }
+  }
+}

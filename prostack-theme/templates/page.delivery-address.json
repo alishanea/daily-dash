@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "dd-delivery-address",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

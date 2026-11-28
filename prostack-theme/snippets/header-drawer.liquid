@@ -1,0 +1,166 @@
+{%- comment -%}
+  The phone menu: dialog#MenuDrawer opened by the header's menu button. Links with children
+  become accordions (<menu-drawer> keeps one open per level), then a row of sellers, then
+  account, wishlist, "Sell with us" and the country and language pickers.
+  Parameters:
+  - menu (linklist, required)
+  - show_sellers, show_sell, show_localization, show_account (boolean, optional)
+  - wishlist_url (string, optional): leave out to hide the wishlist link
+  Usage: {% render 'header-drawer', menu: menu, show_sellers: true, wishlist_url: '/pages/wishlist' %}
+{%- endcomment -%}
+{%- liquid
+  assign sellers_in_menu = false
+  assign sellers_path = marketplace.sellers_url | split: '?' | first
+  for link in menu.links
+    assign link_path = link.url | split: '?' | first
+    if link_path == sellers_path
+      assign sellers_in_menu = true
+    endif
+  endfor
+-%}
+<dialog class="drawer drawer--start header-drawer" id="MenuDrawer" aria-labelledby="MenuDrawer-title">
+  <div class="drawer__inner">
+    <header class="drawer__header">
+      <h2 class="drawer__title" id="MenuDrawer-title">{{ 'header.menu' | t }}</h2>
+      <button type="button" class="icon-button drawer__close" data-close aria-label="{{ 'accessibility.close_menu' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+    </header>
+
+    <div class="drawer__body">
+      <menu-drawer>
+        <nav aria-label="{{ 'header.main_menu' | t }}">
+          <ul class="menu-drawer__list" role="list">
+            {%- for link in menu.links -%}
+              <li>
+                {%- if link.links.size > 0 -%}
+                  <details>
+                    <summary>
+                      <span>{{ link.title | escape }}</span>
+                      {%- render 'icon', name: 'chevron-down', size: 'sm' -%}
+                    </summary>
+                    <ul class="menu-drawer__sublist" role="list">
+                      <li><a class="menu-drawer__all" href="{{ link.url }}">{{ 'general.view_all' | t }}</a></li>
+                      {%- for child in link.links -%}
+                        <li>
+                          {%- if child.links.size > 0 -%}
+                            <details>
+                              <summary>
+                                <span>{{ child.title | escape }}</span>
+                                {%- render 'icon', name: 'chevron-down', size: 'sm' -%}
+                              </summary>
+                              <ul class="menu-drawer__sublist" role="list">
+                                <li><a class="menu-drawer__all" href="{{ child.url }}">{{ 'general.view_all' | t }}</a></li>
+                                {%- for grandchild in child.links -%}
+                                  <li><a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                                {%- endfor -%}
+                              </ul>
+                            </details>
+                          {%- else -%}
+                            <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </details>
+                {%- else -%}
+                  <a class="menu-drawer__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+            {%- if show_sellers and sellers_in_menu == false and marketplace.sellers.size == 0 -%}
+              <li><a class="menu-drawer__link" href="{{ marketplace.sellers_url }}">{{ 'header.sellers' | t }}</a></li>
+            {%- endif -%}
+          </ul>
+        </nav>
+      </menu-drawer>
+
+      {%- comment -%} DailyDash: help and company pages live in this menu only, not in the top bar. {%- endcomment -%}
+      <nav class="dd-drawer-more" aria-label="More">
+        <p class="dd-drawer-more__title">Help &amp; information</p>
+        <ul role="list">
+          <li><a href="/pages/about">About us</a></li>
+          <li><a href="/pages/contact">Contact us</a></li>
+          <li><a href="/pages/faqs">FAQs</a></li>
+          <li><a href="/pages/delivery">Delivery information</a></li>
+          <li><a href="/pages/refund-policy">Refund &amp; cancellation</a></li>
+          <li><a href="/pages/privacy-policy">Privacy policy</a></li>
+          <li><a href="/pages/terms">Terms &amp; conditions</a></li>
+        </ul>
+      </nav>
+      <style>
+        .dd-drawer-more { margin-top: 18px; padding-top: 16px; border-top: 1px solid #E7E5E4; }
+        .dd-drawer-more__title { margin: 0 0 8px; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #0E6B3B; }
+        .dd-drawer-more ul { list-style: none; margin: 0; padding: 0; }
+        .dd-drawer-more a { display: block; padding: 10px 0; color: #111111; font-weight: 600; text-decoration: none; }
+        .dd-drawer-more a:hover { color: #0E6B3B; text-decoration: underline; }
+      </style>
+
+      {%- if show_sellers and marketplace.sellers.size > 0 -%}
+        <section class="header-drawer__sellers" aria-labelledby="MenuDrawer-sellers">
+          <div class="header-drawer__sellers-head">
+            <h3 class="header-drawer__sellers-title" id="MenuDrawer-sellers">{{ 'header.sellers' | t }}</h3>
+            <a class="link text-sm" href="{{ marketplace.sellers_url }}">{{ 'general.view_all' | t }}</a>
+          </div>
+          <ul class="header-drawer__sellers-list" role="list">
+            {%- for seller in marketplace.sellers limit: 8 -%}
+              <li>
+                <a href="{{ seller.url }}">
+                  {%- render 'seller-avatar', seller: seller, size: 'lg' -%}
+                  <span class="header-drawer__seller-name">{{ seller.name | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endif -%}
+
+      <div class="menu-drawer__footer">
+        <ul class="header-drawer__links" role="list">
+          {%- if show_account -%}
+            {%- if customer -%}
+              <li>
+                <a href="{{ routes.account_url }}">
+                  {%- render 'icon', name: 'user' -%}
+                  {{- 'header.your_account' | t -}}
+                </a>
+              </li>
+            {%- else -%}
+              <li>
+                <a href="{{ routes.account_login_url }}">
+                  {%- render 'icon', name: 'user' -%}
+                  {{- 'header.log_in' | t -}}
+                </a>
+              </li>
+              <li>
+                <a href="{{ routes.account_register_url }}">
+                  {%- render 'icon', name: 'plus' -%}
+                  {{- 'header.create_account' | t -}}
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if wishlist_url != blank and section.settings.show_wishlist -%}
+            <li>
+              <a href="{{ wishlist_url }}">
+                {%- render 'icon', name: 'heart' -%}
+                {{- 'header.wishlist' | t -}}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if show_sell -%}
+            <li>
+              <a href="{{ marketplace.sell_url }}">
+                {%- render 'icon', name: 'store' -%}
+                {{- 'header.sell_with_us' | t -}}
+              </a>
+            </li>
+          {%- endif -%}
+        </ul>
+        {%- if show_localization -%}
+          {%- render 'localization', id: 'MenuDrawerLocalization' -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</dialog>

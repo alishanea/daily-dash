@@ -1,0 +1,71 @@
+{%- comment -%}
+  Recently viewed: the products this shopper looked at last, kept in their own browser. The
+  whole section stays hidden until there is something to show. On a product page the product
+  being viewed is remembered and left out of the row.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign t_title = s.heading | escape
+  assign t_sub = s.subheading | escape
+  assign tablet_cols = s.columns | minus: 1 | at_least: 2 | at_most: 3
+-%}
+<recently-viewed class="section section--recently-viewed scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px" data-limit="{{ s.products_to_show }}"{% if product %} data-current="{{ product.handle | escape }}"{% endif %} hidden>
+  <div class="page-width stack" style="--stack-gap: var(--space-6)">
+    {% render 'section-heading', title: t_title, subtitle: t_sub, align: s.heading_align %}
+    <theme-slider class="slider slider--overlay recently-viewed__slider">
+      <ul class="slider__track" role="list" tabindex="0" data-recent-list{% if t_title != blank %} aria-label="{{ t_title }}"{% endif %} style="--slides: {{ s.columns }}; --slides-tablet: {{ tablet_cols }}; --slides-mobile: 2.2">
+        <template>
+          <li class="slider__slide">
+            <article class="product-card recently-viewed__card">
+              <div class="product-card__media">
+                <a class="product-card__link" data-field="url" tabindex="-1" aria-hidden="true">
+                  <img class="product-card__image" data-field="image" alt="" width="480" height="480" sizes="(min-width: 990px) 20vw, 45vw">
+                </a>
+              </div>
+              <div class="product-card__info">
+                {%- if marketplace.enabled and settings.seller_show_on_cards -%}
+                  <p class="product-card__seller" data-field="seller"></p>
+                {%- endif -%}
+                <h3 class="product-card__title"><a data-field="url"><span data-field="title"></span></a></h3>
+                <div class="price"><span class="price__current" data-field="price"></span></div>
+              </div>
+            </article>
+          </li>
+        </template>
+      </ul>
+      <div class="slider__controls">
+        <button type="button" class="icon-button slider__prev" data-slider-prev aria-label="{{ 'accessibility.previous_slide' | t }}">{% render 'icon', name: 'chevron-left' %}</button>
+        <button type="button" class="icon-button slider__next" data-slider-next aria-label="{{ 'accessibility.next_slide' | t }}">{% render 'icon', name: 'chevron-right' %}</button>
+      </div>
+    </theme-slider>
+  </div>
+</recently-viewed>
+
+{% stylesheet %}
+recently-viewed[hidden] { display: none; }
+.recently-viewed__card .product-card__image { object-fit: var(--card-image-fit, cover); }
+.recently-viewed__card .product-card__title a { color: inherit; text-decoration: none; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "tag": "section",
+  "class": "section-recently-viewed",
+  "settings": [
+    { "type": "paragraph", "content": "Shows the products a shopper looked at last, from their own browser. Hidden until they have viewed something." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recently viewed" },
+    { "type": "text", "id": "subheading", "label": "Text under the heading" },
+    {
+      "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "start",
+      "options": [ { "value": "start", "label": "Start" }, { "value": "center", "label": "Centre" } ]
+    },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 8 },
+    { "type": "range", "id": "columns", "label": "Products per row on desktop", "min": 3, "max": 6, "step": 1, "default": 5 },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "presets": [ { "name": "Recently viewed" } ]
+}
+{% endschema %}

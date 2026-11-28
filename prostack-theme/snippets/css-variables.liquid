@@ -1,0 +1,76 @@
+{%- comment -%}
+  Prints the design tokens from the theme settings: :root holds the default scheme and the
+  shared values, and every colour scheme becomes a class that resets the colour tokens.
+  Both class spellings work: .scheme-1 and .scheme-scheme-1 (the second is what
+  `scheme-{{ section.settings.color_scheme.id }}` gives).
+  Parameters: none.
+  Usage: {% render 'css-variables' %} (in the head, after the font faces).
+{%- endcomment -%}
+{%- liquid
+  assign heading_weight = settings.font_heading_weight | default: '600'
+  assign body_weight = settings.font_body.weight | default: 400
+  assign scale = settings.font_scale | default: 100 | divided_by: 100.0
+  assign radius = settings.corner_radius | default: 12
+  case settings.button_shape
+    when 'rounded'
+      assign radius_btn = '10px'
+    when 'square'
+      assign radius_btn = '2px'
+    else
+      assign radius_btn = '999px'
+  endcase
+  case settings.card_image_ratio
+    when 'portrait'
+      assign card_ratio = '0.8'
+    when 'natural'
+      assign card_ratio = 'auto'
+    else
+      assign card_ratio = '1'
+  endcase
+  assign sale = settings.color_sale | default: '#c2410c'
+  assign success = settings.color_success | default: '#15803d'
+  assign warning = settings.color_warning | default: '#b45309'
+  assign star = settings.color_star | default: '#f2a516'
+-%}
+<style>
+  :root {
+    --font-heading: {{ settings.font_heading.family | default: 'DM Sans' | prepend: '"' | append: '"' }}, {{ settings.font_heading.fallback_families | default: 'sans-serif' }};
+    --font-body: {{ settings.font_body.family | default: 'Inter' | prepend: '"' | append: '"' }}, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, {{ settings.font_body.fallback_families | default: 'sans-serif' }};
+    --font-heading-weight: {{ heading_weight }};
+    --font-body-weight: {{ body_weight }};
+    --font-scale: {{ scale }};
+    --color-sale: {{ sale }};
+    --color-success: {{ success }};
+    --color-warning: {{ warning }};
+    --color-star: {{ star }};
+    --radius: {{ radius }}px;
+    --radius-sm: {% if radius < 6 %}{{ radius }}{% else %}6{% endif %}px;
+    --radius-btn: {{ radius_btn }};
+    --page-width: {{ settings.page_width | default: 1360 }}px;
+    --card-ratio: {{ card_ratio }};
+  }
+  {%- for scheme in settings.color_schemes %}
+  {%- liquid
+    assign s = scheme.settings
+    assign bg = s.background | default: '#ffffff'
+    assign fg = s.foreground | default: '#161616'
+    assign surface = s.surface | default: '#f5f5f3'
+    assign surface_2 = surface | color_mix: fg, 96
+    assign accent = s.accent | default: '#1f4bd8'
+  -%}
+  {% if forloop.first %}:root, {% endif %}.{{ scheme.id }}, .scheme-{{ scheme.id }} {
+    --color-bg: {{ bg }};
+    --color-fg: {{ fg }};
+    --color-muted: {{ s.muted | default: '#5e6066' }};
+    --color-surface: {{ surface }};
+    --color-surface-2: {{ surface_2 }};
+    --color-line: {{ s.line | default: '#e4e4e0' }};
+    --color-accent: {{ accent }};
+    --color-on-accent: {{ s.on_accent | default: '#ffffff' }};
+    --color-overlay: rgb(16 17 20 / 0.42);
+    --color-bg-rgb: {{ bg | color_to_rgb | remove: 'rgb(' | remove: ')' | replace: ', ', ' ' }};
+    --color-fg-rgb: {{ fg | color_to_rgb | remove: 'rgb(' | remove: ')' | replace: ', ', ' ' }};
+    --color-accent-rgb: {{ accent | color_to_rgb | remove: 'rgb(' | remove: ')' | replace: ', ', ' ' }};
+  }
+  {%- endfor %}
+</style>

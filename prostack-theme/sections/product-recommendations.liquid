@@ -1,0 +1,156 @@
+{%- comment -%}
+  Products related to the one on the page, chosen by the shop from shared collections and tags.
+  The page first draws quiet placeholders; product.js then loads this same section from
+  /recommendations/products and puts the real cards in. Hidden when there is nothing to show.
+  It asks for a few more than it shows so products from other sellers come first: the More
+  from the seller section already shows this seller's other products.
+{%- endcomment -%}
+{%- liquid
+  assign rec_limit = section.settings.limit | default: 4
+  assign rec_fetch = rec_limit | plus: 4
+  assign rec_url = routes.product_recommendations_url | append: '?product_id=' | append: product.id | append: '&limit=' | append: rec_fetch | append: '&section_id=' | append: section.id | append: '&intent=related'
+  assign rec_heading = section.settings.heading | escape
+  assign rec_subheading = section.settings.subheading | escape
+  assign use_slider = false
+  if section.settings.layout == 'slider'
+    assign use_slider = true
+  endif
+
+  assign rec_seller = ''
+  if marketplace.enabled and product.seller != blank
+    assign rec_seller = product.seller.handle
+  endif
+  assign rec_handles = ''
+  assign rec_taken = 0
+  if recommendations.performed
+    for rec in recommendations.products
+      if rec_taken < rec_limit and rec.id != product.id
+        if rec_seller == '' or rec.seller.handle != rec_seller
+          assign rec_handles = rec_handles | append: rec.handle | append: ','
+          assign rec_taken = rec_taken | plus: 1
+        endif
+      endif
+    endfor
+    for rec in recommendations.products
+      if rec_taken < rec_limit and rec.id != product.id and rec_seller != ''
+        if rec.seller.handle == rec_seller
+          assign rec_handles = rec_handles | append: rec.handle | append: ','
+          assign rec_taken = rec_taken | plus: 1
+        endif
+      endif
+    endfor
+  endif
+  assign rec_list = rec_handles | split: ','
+-%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .product-recommendations {
+    --slides: {{ section.settings.columns }};
+    --slides-tablet: 3;
+    --slides-mobile: 2.15;
+  }
+{%- endstyle -%}
+<div
+  class="section section--product-recommendations scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}"
+  style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px"
+>
+  <div class="page-width">
+    {%- if product != blank -%}
+      <product-recommendations class="product-recommendations" data-url="{{ rec_url | escape }}">
+        {%- if rec_taken > 0 -%}
+          {%- if use_slider -%}
+            <theme-slider class="slider">
+              <div class="product-recommendations__head">
+                {%- render 'section-heading', title: rec_heading, subtitle: rec_subheading -%}
+                <div class="slider__controls">
+                  <button type="button" class="icon-button slider__prev" data-slider-prev aria-label="{{ 'accessibility.previous_slide' | t | escape }}">
+                    {%- render 'icon', name: 'chevron-left', class: 'icon-flip-rtl' -%}
+                  </button>
+                  <button type="button" class="icon-button slider__next" data-slider-next aria-label="{{ 'accessibility.next_slide' | t | escape }}">
+                    {%- render 'icon', name: 'chevron-right', class: 'icon-flip-rtl' -%}
+                  </button>
+                </div>
+              </div>
+              <ul class="slider__track" role="list" tabindex="0" aria-label="{{ rec_heading }}">
+                {%- for rec_handle in rec_list -%}
+                  {%- assign rec = all_products[rec_handle] -%}
+                  <li class="slider__slide" data-recommendation>
+                    {%- render 'product-card', product: rec -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </theme-slider>
+          {%- else -%}
+            {%- render 'section-heading', title: rec_heading, subtitle: rec_subheading -%}
+            <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 3; --cols-mobile: 2">
+              {%- for rec_handle in rec_list -%}
+                  {%- assign rec = all_products[rec_handle] -%}
+                <li class="grid__item" data-recommendation>
+                  {%- render 'product-card', product: rec -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        {%- else -%}
+          <div class="product-recommendations__placeholder" aria-hidden="true">
+            <div class="skeleton skeleton--text product-recommendations__skeleton-title"></div>
+            <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 3; --cols-mobile: 2">
+              {%- for i in (1..section.settings.columns) -%}
+                <li class="grid__item{% if forloop.index > 2 %} hide-mobile{% endif %}">
+                  <div class="skeleton skeleton--card"></div>
+                  <div class="skeleton skeleton--text"></div>
+                  <div class="skeleton skeleton--text product-recommendations__skeleton-short"></div>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </product-recommendations>
+    {%- endif -%}
+  </div>
+</div>
+<script type="module" src="{{ 'product.js' | asset_url }}"></script>
+
+{% stylesheet %}
+.product-recommendations { display: block; }
+.product-recommendations .section-heading { margin-block-end: var(--space-6); }
+.product-recommendations__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-6); }
+.product-recommendations__head .section-heading { flex: 1 1 auto; margin: 0; }
+.product-recommendations__head .slider__controls { flex-shrink: 0; margin: 0; }
+.product-recommendations__placeholder { display: flex; flex-direction: column; gap: var(--space-6); }
+.product-recommendations__placeholder .grid__item { display: flex; flex-direction: column; gap: var(--space-2); }
+.product-recommendations__skeleton-title { width: min(260px, 60%); height: 28px; }
+.product-recommendations__skeleton-short { width: 50%; }
+.product-recommendations.is-loaded { animation: product-recommendations-in var(--duration-slow, 320ms) var(--ease, ease) both; }
+@keyframes product-recommendations-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .product-recommendations.is-loaded { animation: none; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "class": "section-product-recommendations",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "paragraph", "content": "Chosen for each product from the collections and tags it shares with others." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "text", "id": "subheading", "label": "Subheading" },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 10, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Products per row on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "slider", "label": "Slider" }
+      ],
+      "default": "grid"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "presets": [{ "name": "Related products" }]
+}
+{% endschema %}

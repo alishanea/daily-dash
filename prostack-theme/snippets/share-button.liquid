@@ -1,0 +1,24 @@
+{%- comment -%}
+  Opens the device's share sheet, or copies the link where there is none.
+  Parameters:
+  - url (string, required): the full address to share
+  - title (string, optional): the title to share with it
+  - class (string, optional): extra classes on the button
+  - icon_only (boolean, optional): the mark on its own, no word beside it. For a row that is
+    already carrying words, such as the trail above a product, where a labelled button is the
+    only thing shouting. The name is still there for a screen reader and on hover.
+  Usage: {% render 'share-button', url: canonical_url, title: product.title %}
+{%- endcomment -%}
+<share-button class="share-button{% if icon_only %} share-button--icon{% endif %}" data-url="{{ url | escape }}" data-title="{{ title | escape }}">
+  {%- if icon_only -%}
+    <button type="button" class="icon-button icon-button--sm{% if class != blank %} {{ class }}{% endif %}" aria-label="{{ 'general.share' | t }}" title="{{ 'general.share' | t }}">
+      {%- render 'icon', name: 'share', size: 'sm' -%}
+    </button>
+  {%- else -%}
+    <button type="button" class="button button--ghost button--sm{% if class != blank %} {{ class }}{% endif %}">
+      {%- render 'icon', name: 'share', size: 'sm' -%}
+      <span>{{ 'general.share' | t }}</span>
+    </button>
+  {%- endif -%}
+  <span class="visually-hidden" role="status" data-share-status></span>
+</share-button>

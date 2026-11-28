@@ -1,0 +1,238 @@
+{%- comment -%}
+  A collection page: the trail, the title and description (with an optional picture), then
+  filters, sort and the product grid, paged. Filters and sort redraw the results in place
+  through <facet-form>; without JavaScript they are a plain GET form.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign per_page = s.products_per_page | default: 24
+  assign cols = s.columns_desktop | default: 4
+  assign cols_mobile = s.columns_mobile | default: 2 | plus: 0
+  assign cols_tablet = cols | at_most: 3
+  assign filter_layout = s.filter_layout | default: 'sidebar'
+  assign has_image = false
+  if s.show_image and collection.image != blank
+    assign has_image = true
+  endif
+  assign t_title = collection.title | escape
+-%}
+{%- style -%}
+  @media (min-width: 990px) and (max-width: 1199.98px) {
+    #shopify-section-{{ section.id }} .facets-layout--sidebar .product-grid { --cols: {{ cols | at_most: 3 }} !important; }
+  }
+{%- endstyle -%}
+<div class="section section--main-collection scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width">
+    <header class="collection-hero{% if has_image %} collection-hero--media{% endif %}">
+      <div class="collection-hero__text">
+        {%- if s.show_breadcrumbs -%}{% render 'breadcrumbs' %}{%- endif -%}
+        <h1 class="collection-hero__title h2">{{ t_title }}</h1>
+        {%- if s.show_description and collection.description != blank -%}
+          <collection-read-more class="collection-read-more">
+            <div class="collection-read-more__text rte" id="CollectionDescription-{{ section.id }}">{{ collection.description }}</div>
+            <button type="button" class="link collection-read-more__toggle" aria-controls="CollectionDescription-{{ section.id }}" aria-expanded="false" hidden data-more="{{ 'general.read_more' | t | escape }}" data-less="{{ 'general.read_less' | t | escape }}">{{ 'general.read_more' | t }}</button>
+          </collection-read-more>
+        {%- endif -%}
+      </div>
+      {%- if has_image -%}
+        <div class="collection-hero__media media">
+          {% render 'image', image: collection.image, ratio: 1.6, sizes: '(min-width: 990px) 45vw, 100vw', widths: '480,640,800,1000,1200,1600', loading: 'eager', fetchpriority: 'high' %}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- paginate collection.products by per_page -%}
+      {%- liquid
+        assign active_count = 0
+        for filter in collection.filters
+          if filter.type == 'price_range'
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_count = active_count | plus: 1
+            endif
+          else
+            assign active_count = active_count | plus: filter.active_values.size
+          endif
+        endfor
+        assign clear_url = collection.url
+        if collection.sort_by != blank and collection.sort_by != collection.default_sort_by
+          assign clear_url = clear_url | append: '?sort_by=' | append: collection.sort_by
+        endif
+        assign total = collection.products_count | default: 0
+        assign use_filters = false
+        if s.enable_filtering and collection.filters.size > 0
+          assign use_filters = true
+        endif
+        assign show_toolbar = true
+        if collection.all_products_count == 0 and active_count == 0
+          assign show_toolbar = false
+        endif
+      -%}
+      <div class="collection-body facets-layout{% if use_filters and filter_layout == 'sidebar' %} facets-layout--sidebar{% endif %}">
+        {%- if show_toolbar -%}
+          {%- if use_filters -%}
+            {% render 'facets', results: collection, section_id: section.id, layout: filter_layout, show_sort: s.enable_sorting, products_count: total %}
+          {%- else -%}
+            {%- assign t_count = 'collection.products_count' | t: count: total -%}
+            {% render 'collection-toolbar', results: collection, section_id: section.id, count_text: t_count, show_sort: s.enable_sorting %}
+          {%- endif -%}
+        {%- endif -%}
+
+        <div id="ProductGridContainer" class="collection-results" data-facets-swap="results">
+          {%- if collection.products.size > 0 -%}
+            {% render 'product-grid', products: collection.products, cols: cols, cols_tablet: cols_tablet, cols_mobile: cols_mobile, lazy_after: cols, limit: per_page %}
+            {%- if paginate.pages > 1 -%}
+              {%- liquid
+                assign from = paginate.current_page | minus: 1 | times: per_page | plus: 1
+                assign to = from | plus: collection.products.size | minus: 1
+              -%}
+              <div class="collection-results__footer">
+                <p class="collection-results__showing text-muted">{{ 'pagination.showing' | t: from: from, to: to, total: total }}</p>
+                {% render 'pagination', paginate: paginate, anchor: 'ProductGridContainer' %}
+              </div>
+            {%- endif -%}
+          {%- elsif active_count > 0 -%}
+            {%- liquid
+              assign e_title = 'collection.filtered_empty_title' | t
+              assign e_text = 'collection.filtered_empty_text' | t
+              assign e_button = 'collection.clear_filters' | t
+            -%}
+            {% render 'collection-empty', icon: 'filter', title: e_title, text: e_text, button_label: e_button, button_url: clear_url, facets_link: true %}
+          {%- else -%}
+            {%- liquid
+              assign e_title = 'collection.empty_title' | t
+              assign e_text = 'collection.empty_text' | t
+              assign e_button = 'collection.empty_button' | t
+              assign e_url = routes.all_products_collection_url
+              if collection.handle == 'all'
+                assign e_url = routes.root_url
+                assign e_button = 'general.continue_shopping' | t
+              endif
+              if total > 0
+                comment
+                  A page past the last one: send the shopper back to the first page.
+                endcomment
+                assign e_url = clear_url
+                assign e_button = 'general.back' | t
+              endif
+            -%}
+            {% render 'collection-empty', icon: 'bag', title: e_title, text: e_text, button_label: e_button, button_url: e_url %}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endpaginate -%}
+  </div>
+</div>
+<script type="module" src="{{ 'collection.js' | asset_url }}"></script>
+
+{% stylesheet %}
+.collection-hero { display: grid; gap: var(--space-5); margin-block-end: var(--space-7); }
+.collection-hero__text { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.collection-hero .breadcrumbs { margin-block-end: var(--space-2); }
+.collection-hero__title { max-width: 24ch; text-wrap: balance; }
+.collection-read-more { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); max-width: 72ch; }
+.collection-read-more__text { color: var(--color-muted); }
+.collection-read-more__text > :first-child { margin-block-start: 0; }
+.collection-read-more__text > :last-child { margin-block-end: 0; }
+.collection-read-more.is-clamped .collection-read-more__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.collection-read-more__toggle { font-size: var(--text-sm); font-weight: 600; }
+.collection-hero--media { gap: var(--space-5); }
+.collection-hero--media .collection-hero__media { aspect-ratio: 16 / 10; border-radius: var(--radius); }
+@media (min-width: 990px) {
+  .collection-hero--media {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .collection-hero--media .collection-hero__media { aspect-ratio: 2 / 1; }
+}
+.collection-results { min-width: 0; }
+.collection-results__footer { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); margin-block-start: var(--space-8); }
+.collection-results__showing { font-size: var(--text-sm); }
+.collection-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+.collection-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-block-end: var(--space-2);
+  border-radius: 50%;
+  background-color: var(--color-bg);
+  color: var(--color-muted);
+  box-shadow: var(--shadow-sm);
+}
+.collection-empty__text { max-width: 46ch; color: var(--color-muted); }
+.collection-empty .button { margin-block-start: var(--space-3); }
+@media (min-width: 750px) { .collection-empty { padding: var(--space-9) var(--space-6); } }
+.facets-container--toolbar .facets__toolbar { margin-block-end: var(--space-5); }
+.section--main-collection .facets__toolbar.facets__toolbar--sidebar { align-items: stretch; }
+@media (max-width: 749.98px) {
+  /* Phones: the Filter button and the sort share one row, the count sits under them. */
+  .section--main-collection .facets__toolbar-start,
+  .section--main-collection .facets__toolbar-end { display: contents; }
+  .section--main-collection .facets__toolbar .facets__sort { flex: 1 1 0; order: 2; min-width: 0; }
+  .section--main-collection .facets__toolbar .facets__sort .field__input { width: 100%; }
+  .section--main-collection .facets__toolbar .facets__results-count { flex-basis: 100%; order: 3; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection",
+  "tag": "section",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show the trail of links above the title", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show the collection description", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "Show the collection picture", "info": "Shown beside the title when the collection has a picture.", "default": false },
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on phones",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "header", "content": "Filters and sort" },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Show filters", "info": "Filters come from the products' options, brands, types and prices.", "default": true },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "Filters on desktop",
+      "options": [
+        { "value": "sidebar", "label": "Column beside the products" },
+        { "value": "horizontal", "label": "Row above the products" },
+        { "value": "drawer", "label": "Filter button that opens a panel" }
+      ],
+      "default": "sidebar",
+      "info": "On phones filters always open in a panel."
+    },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Show sort", "default": true },
+    { "type": "header", "content": "Style" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ]
+}
+{% endschema %}

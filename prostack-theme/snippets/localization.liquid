@@ -1,0 +1,53 @@
+{%- comment -%}
+  Country (with its currency) and language pickers. Changing a select sends the form at once;
+  the Update button is there for when JavaScript has not run. Prints nothing when there is
+  nothing to choose.
+  Parameters:
+  - show_country (boolean, optional): default true
+  - show_language (boolean, optional): default true
+  - id (string, optional): makes the field ids unique when the picker is on the page twice;
+    default 'Localization'
+  Usage: {% render 'localization', id: 'FooterLocalization' %}
+{%- endcomment -%}
+{%- liquid
+  assign loc_id = id | default: 'Localization'
+  assign countries_on = true
+  if show_country == false or localization.available_countries.size < 2
+    assign countries_on = false
+  endif
+  assign languages_on = true
+  if show_language == false or localization.available_languages.size < 2
+    assign languages_on = false
+  endif
+-%}
+{%- if countries_on or languages_on -%}
+  <localization-picker class="localization">
+    {%- form 'localization', id: loc_id, class: 'localization__form cluster', return_to: request.path -%}
+      {%- if countries_on -%}
+        <div class="field field--inline localization__field">
+          <label class="field__label" for="{{ loc_id }}-country">{{ 'localization.country' | t }}</label>
+          <select class="field__input" id="{{ loc_id }}-country" name="country_code">
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                {{- country.name | escape }} ({{ country.currency.iso_code }} {{ country.currency.symbol -}})
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+      {%- if languages_on -%}
+        <div class="field field--inline localization__field">
+          <label class="field__label" for="{{ loc_id }}-language">{{ 'localization.language' | t }}</label>
+          <select class="field__input" id="{{ loc_id }}-language" name="language_code">
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                {{- language.endonym_name | default: language.name | escape -}}
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+      <noscript><button type="submit" class="button button--secondary button--sm">{{ 'localization.update' | t }}</button></noscript>
+    {%- endform -%}
+  </localization-picker>
+{%- endif -%}

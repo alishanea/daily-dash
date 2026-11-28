@@ -1,0 +1,45 @@
+{%- comment -%}
+  DailyDash offers bar. The headline saving and deal count are worked out from the
+  products' compare-at prices, so the message is always true.
+{%- endcomment -%}
+{%- liquid
+  assign best = 0
+  assign deals = 0
+  for p in collections['day2day-supermarket'].products
+    if p.compare_at_price > p.price
+      assign deals = deals | plus: 1
+      assign off = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
+      if off > best
+        assign best = off
+      endif
+    endif
+  endfor
+-%}
+<div class="dd-offers" role="region" aria-label="Offers">
+  <div class="dd-offers__track">
+    {%- if best > 0 -%}
+      <a class="dd-offers__msg" href="{{ collections.all.url }}"><span class="dd-offers__tag">SALE</span> Save up to {{ best }}% on {{ deals }} everyday essentials</a>
+      <span class="dd-offers__dot" aria-hidden="true"></span>
+    {%- endif -%}
+    <a class="dd-offers__msg dd-offers__msg--2" href="{{ collections['fruits-vegetables'].url }}"><span class="dd-offers__tag">FRESH DEALS</span> Fruits &amp; vegetables at shop prices</a>
+    <span class="dd-offers__dot dd-offers__msg--2" aria-hidden="true"></span>
+    <a class="dd-offers__msg dd-offers__msg--3" href="{{ collections['maakkus-grillex'].url }}"><span class="dd-offers__tag">HOT MEALS</span> Alfaham, mandhi &amp; shawarma, made fresh</a>
+  </div>
+</div>
+<style>
+  .dd-offers { background: linear-gradient(90deg, #094A29 0%, #0E6B3B 100%); color: #fff; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .dd-offers__track { max-width: 1320px; margin: 0 auto; padding: 9px 16px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: nowrap; overflow: hidden; }
+  .dd-offers__msg { display: inline-flex; align-items: center; gap: 8px; color: #FFFFFF; text-decoration: none; font-size: .84rem; font-weight: 600; white-space: nowrap; }
+  .dd-offers__msg:hover { color: #fff; }
+  .dd-offers__tag { background: #FFFFFF; color: #0B5A31; font-size: .68rem; font-weight: 900; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px; }
+  .dd-offers__dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.7); flex: 0 0 auto; }
+  @media (max-width: 989px) { .dd-offers__msg--3, .dd-offers__dot.dd-offers__msg--2 { display: none; } }
+  @media (max-width: 599px) { .dd-offers__msg--2, .dd-offers__dot { display: none; } .dd-offers__msg { font-size: .8rem; } }
+</style>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": []
+}
+{% endschema %}

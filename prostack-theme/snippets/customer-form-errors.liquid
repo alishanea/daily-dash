@@ -1,0 +1,50 @@
+{%- comment -%}
+  The error box at the top of an account form, read out by screen readers as soon as the page
+  loads. Each message is shown once, even when the platform repeats it for several fields.
+  Prints an empty, hidden box when there are no errors, so the id it carries always exists.
+  Parameters:
+  - form (form, required): the form object inside {% form %}
+  - id (string, required): id of the box, for aria-describedby on the fields
+  Usage: {% render 'customer-form-errors', form: form, id: 'LoginErrors' %}
+{%- endcomment -%}
+{%- liquid
+  assign shown = ''
+  assign has_errors = false
+  if form.errors != blank and form.errors.size > 0
+    assign has_errors = true
+  endif
+-%}
+{%- if has_errors -%}
+  <div class="form-errors customer-form-errors" id="{{ id }}" role="alert" tabindex="-1" data-form-errors>
+    <p class="customer-form-errors__title">{% render 'icon', name: 'alert', size: 'sm' %}<span>{{ 'customer.errors_title' | t }}</span></p>
+    <ul>
+      {%- if form.errors.form != blank -%}
+        <li>{{ form.errors.form | escape }}</li>
+      {%- else -%}
+        {%- for field in form.errors -%}
+          {%- assign message = form.errors.messages[field] | escape -%}
+          {%- assign marker = '|' | append: message | append: '|' -%}
+          {%- unless shown contains marker -%}
+            <li>{{ message }}</li>
+            {%- assign shown = shown | append: marker -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+{%- else -%}
+  <div class="form-errors customer-form-errors" id="{{ id }}" role="alert" hidden></div>
+{%- endif -%}
+{%- stylesheet -%}
+.customer-form-errors { gap: var(--space-2); }
+.customer-form-errors:focus { outline: none; }
+.customer-form-errors:focus-visible { box-shadow: var(--focus-ring); }
+.customer-form-errors__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 600;
+}
+.customer-form-errors ul { padding-inline-start: calc(16px + var(--space-2)); }
+{%- endstylesheet -%}

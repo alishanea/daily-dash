@@ -1,0 +1,271 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Bazaar",
+    "theme_author": "Prostack",
+    "theme_version": "1.0.0",
+    "theme_documentation_url": "",
+    "theme_support_url": ""
+  },
+  {
+    "name": "Colours",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "A colour scheme is a set of colours a section uses. Pick a scheme in each section's settings."
+      },
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          { "type": "color", "id": "background", "label": "Background", "default": "#ffffff" },
+          { "type": "color", "id": "foreground", "label": "Text", "default": "#161616" },
+          { "type": "color", "id": "muted", "label": "Secondary text", "default": "#5e6066" },
+          { "type": "color", "id": "surface", "label": "Tiles, cards and fields", "default": "#f5f5f3" },
+          { "type": "color", "id": "line", "label": "Lines and borders", "default": "#e4e4e0" },
+          { "type": "color", "id": "accent", "label": "Accent: buttons and highlights", "default": "#1f4bd8" },
+          { "type": "color", "id": "on_accent", "label": "Text on accent", "default": "#ffffff" }
+        ],
+        "role": {
+          "background": "background",
+          "text": "foreground",
+          "primary_button": "accent",
+          "on_primary_button": "on_accent",
+          "primary_button_border": "accent",
+          "secondary_button": "background",
+          "on_secondary_button": "foreground",
+          "secondary_button_border": "foreground",
+          "icons": "foreground",
+          "links": "accent"
+        }
+      },
+      {
+        "type": "header",
+        "content": "Shared colours"
+      },
+      { "type": "color", "id": "color_sale", "label": "Sale prices and badges", "default": "#c2410c" },
+      { "type": "color", "id": "color_success", "label": "Success messages", "default": "#15803d" },
+      { "type": "color", "id": "color_warning", "label": "Low stock and warnings", "default": "#b45309" },
+      { "type": "color", "id": "color_star", "label": "Rating stars", "default": "#f2a516" }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading font",
+        "default": "dm_sans_n4"
+      },
+      {
+        "type": "select",
+        "id": "font_heading_weight",
+        "label": "Heading weight",
+        "options": [
+          { "value": "400", "label": "Regular" },
+          { "value": "500", "label": "Medium" },
+          { "value": "600", "label": "Semibold" },
+          { "value": "700", "label": "Bold" }
+        ],
+        "default": "600"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body font",
+        "default": "inter_n4"
+      },
+      {
+        "type": "range",
+        "id": "font_scale",
+        "label": "Text size",
+        "min": 90,
+        "max": 120,
+        "step": 5,
+        "unit": "%",
+        "default": 100,
+        "info": "100% is 16 pixels, the size most people read best on a screen."
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 40,
+        "unit": "px",
+        "default": 1360
+      },
+      {
+        "type": "range",
+        "id": "corner_radius",
+        "label": "Corner roundness of cards and pictures",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "select",
+        "id": "button_shape",
+        "label": "Button shape",
+        "options": [
+          { "value": "pill", "label": "Pill" },
+          { "value": "rounded", "label": "Rounded" },
+          { "value": "square", "label": "Square" }
+        ],
+        "default": "pill"
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "Picture shape",
+        "options": [
+          { "value": "square", "label": "Square" },
+          { "value": "portrait", "label": "Portrait" },
+          { "value": "natural", "label": "As uploaded" }
+        ],
+        "default": "square"
+      },
+      { "type": "checkbox", "id": "card_show_second_image", "label": "Show the second picture on hover", "default": true },
+      { "type": "checkbox", "id": "card_show_quick_add", "label": "Show quick add button", "default": true },
+      { "type": "checkbox", "id": "card_show_wishlist", "label": "Show wishlist heart", "default": true },
+      { "type": "checkbox", "id": "card_show_rating", "label": "Show star rating", "default": true },
+      { "type": "checkbox", "id": "card_show_stock", "label": "Show \"Only a few left\" when stock is low", "default": true },
+      {
+        "type": "select",
+        "id": "card_save_style",
+        "label": "Saving shown on sale items",
+        "options": [
+          { "value": "percent", "label": "Percentage" },
+          { "value": "amount", "label": "Amount" },
+          { "value": "none", "label": "Do not show" }
+        ],
+        "default": "percent"
+      },
+      {
+        "type": "range",
+        "id": "badge_new_days",
+        "label": "Show a \"New\" badge for",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "unit": "d",
+        "default": 14,
+        "info": "Days after a product is published. Set to 0 to hide the badge."
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "After adding to cart",
+        "options": [
+          { "value": "drawer", "label": "Open the cart drawer" },
+          { "value": "page", "label": "Go to the cart page" },
+          { "value": "notification", "label": "Show a short message" }
+        ],
+        "default": "drawer"
+      },
+      { "type": "checkbox", "id": "cart_show_note", "label": "Let shoppers add a note", "default": true },
+      {
+        "type": "number",
+        "id": "free_delivery_amount",
+        "label": "Free delivery from",
+        "info": "In your shop's currency. Shows shoppers how much more to add. Leave at 0 to hide.",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "name": "Marketplace",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "These settings apply when the Marketplace extension is on. When it is off, seller names, seller pages and seller links are hidden everywhere."
+      },
+      { "type": "checkbox", "id": "seller_show_on_cards", "label": "Show the seller's name on product cards", "default": true },
+      { "type": "checkbox", "id": "seller_show_on_product", "label": "Show the seller on product pages", "default": true },
+      { "type": "checkbox", "id": "seller_group_cart", "label": "Group the cart by seller", "default": true },
+      { "type": "checkbox", "id": "seller_show_rating", "label": "Show seller ratings", "default": true },
+      { "type": "checkbox", "id": "seller_show_sell_link", "label": "Show a \"Sell with us\" link when applications are open", "default": true }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      { "type": "checkbox", "id": "predictive_search", "label": "Suggest results as shoppers type", "default": true },
+      { "type": "checkbox", "id": "predictive_show_sellers", "label": "Include sellers in suggestions", "default": true },
+      { "type": "checkbox", "id": "predictive_show_price", "label": "Show prices in suggestions", "default": true }
+    ]
+  },
+  {
+    "name": "Sample pictures",
+    "settings": [
+      {
+        "type": "select",
+        "id": "default_media",
+        "label": "Sample pictures and films",
+        "default": "light",
+        "options": [
+          {
+            "value": "light",
+            "label": "Light set"
+          },
+          {
+            "value": "dark",
+            "label": "Dark set"
+          },
+          {
+            "value": "off",
+            "label": "Off, drawn shapes"
+          }
+        ],
+        "info": "Prostack's own photos and short films, shown only where nothing has been chosen yet: an empty hero, a picture beside words, demo product cards, an empty video. Pick the set that suits this theme's colours. A real product without a photo always keeps a plain box."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Add the full address of each profile. Empty ones are not shown."
+      },
+      { "type": "text", "id": "social_instagram", "label": "Instagram", "placeholder": "https://instagram.com/" },
+      { "type": "text", "id": "social_facebook", "label": "Facebook", "placeholder": "https://facebook.com/" },
+      { "type": "text", "id": "social_tiktok", "label": "TikTok", "placeholder": "https://tiktok.com/@" },
+      { "type": "text", "id": "social_x", "label": "X", "placeholder": "https://x.com/" },
+      { "type": "text", "id": "social_youtube", "label": "YouTube", "placeholder": "https://youtube.com/@" },
+      { "type": "text", "id": "social_pinterest", "label": "Pinterest", "placeholder": "https://pinterest.com/" },
+      { "type": "text", "id": "social_linkedin", "label": "LinkedIn", "placeholder": "https://linkedin.com/company/" },
+      { "type": "text", "id": "social_whatsapp", "label": "WhatsApp", "placeholder": "https://wa.me/" }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "The small picture in the browser tab. Square, at least 192 by 192 pixels."
+      }
+    ]
+  }
+]

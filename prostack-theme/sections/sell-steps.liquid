@@ -1,0 +1,677 @@
+{%- comment -%}
+  Sell with us: a page that invites businesses to sell on the marketplace. A hero with the
+  button to apply (or a note that applications are closed), then the reasons to sell here, the
+  steps, fees and payouts, questions and answers, and a last call to apply. The apply button
+  goes to marketplace.sell_url, which is nil while the site is not taking applications.
+  Blocks: benefit, step, faq.
+{%- endcomment -%}
+{%- liquid
+  assign scheme = section.settings.color_scheme.id | default: 'scheme-1'
+  assign sell_url = marketplace.sell_url
+  assign open = false
+  if marketplace.enabled and sell_url != blank
+    assign open = true
+  endif
+  assign directory_url = routes.sellers_url | default: marketplace.sellers_url
+
+  assign eyebrow = section.settings.eyebrow
+  if eyebrow == blank
+    assign eyebrow = 'marketplace.sell.eyebrow' | t
+  endif
+  assign heading = section.settings.heading | escape
+  if heading == blank
+    if page.title != blank and request.page_type == 'page'
+      assign heading = page.title | escape
+    else
+      assign heading = 'marketplace.sell_with_us' | t
+    endif
+  endif
+  assign intro = section.settings.text | escape | newline_to_br
+  if intro == blank
+    assign intro = 'marketplace.sell.hero_text' | t
+  endif
+  assign button_label = section.settings.button_label | escape
+  if button_label == blank
+    assign button_label = 'marketplace.sell.apply' | t
+  endif
+  assign heading_tag = 'h2'
+  if section.settings.main_heading
+    assign heading_tag = 'h1'
+  endif
+
+  assign benefit_count = 0
+  assign step_count = 0
+  assign faq_count = 0
+  for block in section.blocks
+    case block.type
+      when 'benefit'
+        assign benefit_count = benefit_count | plus: 1
+      when 'step'
+        assign step_count = step_count | plus: 1
+      when 'faq'
+        assign faq_count = faq_count | plus: 1
+    endcase
+  endfor
+  assign benefit_cols = 3
+  if benefit_count == 4 or benefit_count == 2
+    assign benefit_cols = benefit_count
+  endif
+
+  assign sellers_total = marketplace.sellers_count | default: 0
+-%}
+{%- capture apply_block -%}
+  {%- if open -%}
+    <div class="sell-apply">
+      <a class="button button--primary button--lg" href="{{ sell_url }}">
+        <span>{{ button_label }}</span>
+        {%- render 'icon', name: 'arrow-right', size: 'sm' -%}
+      </a>
+      <p class="sell-apply__note">{{ 'marketplace.sell.apply_note' | t }}</p>
+    </div>
+  {%- else -%}
+    <div class="sell-closed" role="status">
+      <span class="sell-closed__icon" aria-hidden="true">{% render 'icon', name: 'info' %}</span>
+      <div class="sell-closed__text">
+        <p class="sell-closed__title">{{ 'marketplace.sell.closed_title' | t }}</p>
+        <p class="sell-closed__body">{{ 'marketplace.sell.closed_text' | t }}</p>
+        {%- if marketplace.enabled and directory_url != blank and sellers_total > 0 -%}
+          <a class="link sell-closed__link" href="{{ directory_url }}">{{ 'marketplace.sell.browse_sellers' | t }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+<div class="section section--sell-steps scheme-{{ scheme }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width sell">
+    <header class="sell-hero{% if section.settings.show_visual == false %} sell-hero--text-only{% endif %}">
+      <div class="sell-hero__text">
+        <p class="eyebrow sell-hero__eyebrow">{{ eyebrow | escape }}</p>
+        <{{ heading_tag }} class="sell-hero__title">{{ heading }}</{{ heading_tag }}>
+        <p class="sell-hero__intro lead">{{ intro }}</p>
+        {{ apply_block }}
+      </div>
+      {%- if section.settings.show_visual -%}
+        <div class="sell-hero__visual">
+          {%- if section.settings.image != blank -%}
+            {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '480,720,960,1200,1400', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.image.alt, class: 'sell-hero__image' }}
+          {%- else -%}
+            <div class="sell-hero__mosaic">
+              <span class="sell-hero__backdrop" aria-hidden="true"></span>
+              {%- if marketplace.enabled and sellers_total > 0 -%}
+                <ul class="sell-hero__avatars" role="list">
+                  {%- for item in marketplace.sellers limit: 6 -%}
+                    <li class="sell-hero__avatar">{% render 'seller-avatar', seller: item, size: 'lg' %}</li>
+                  {%- endfor -%}
+                </ul>
+                <p class="sell-hero__count">{{ 'marketplace.sell.sellers_count' | t: count: sellers_total }}</p>
+              {%- else -%}
+                <span class="sell-hero__mark" aria-hidden="true">{% render 'icon', name: 'store', size: 'lg' %}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- if section.settings.show_page_content and page.content != blank -%}
+      <div class="sell-content rte">{{ page.content }}</div>
+    {%- endif -%}
+
+    {%- if benefit_count > 0 -%}
+      {%- liquid
+        assign benefits_title = section.settings.benefits_heading
+        if benefits_title == blank
+          assign benefits_title = 'marketplace.sell.benefits_title' | t
+        endif
+      -%}
+      <section class="sell-block sell-benefits" aria-labelledby="SellBenefits-{{ section.id }}">
+        <h2 class="sell-block__title" id="SellBenefits-{{ section.id }}">{{ benefits_title }}</h2>
+        <ul class="grid sell-benefits__grid" role="list" style="--cols: {{ benefit_cols }}; --cols-tablet: 2; --cols-mobile: 1">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'benefit' -%}
+              <li class="grid__item sell-benefit" {{ block.shopify_attributes }}>
+                <span class="sell-benefit__icon" aria-hidden="true">{% render 'icon', name: block.settings.icon %}</span>
+                {%- if block.settings.title != blank -%}<h3 class="sell-benefit__title">{{ block.settings.title | escape }}</h3>{%- endif -%}
+                {%- if block.settings.text != blank -%}<div class="sell-benefit__text rte">{{ block.settings.text }}</div>{%- endif -%}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
+
+    {%- if step_count > 0 -%}
+      {%- liquid
+        assign steps_title = section.settings.steps_heading
+        if steps_title == blank
+          assign steps_title = 'marketplace.sell.steps_title' | t
+        endif
+        assign step_number = 0
+      -%}
+      <section class="sell-block sell-steps" aria-labelledby="SellSteps-{{ section.id }}">
+        <h2 class="sell-block__title" id="SellSteps-{{ section.id }}">{{ steps_title }}</h2>
+        <ol class="sell-steps__list" role="list" style="--steps: {{ step_count }}">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'step' -%}
+              {%- assign step_number = step_number | plus: 1 -%}
+              <li class="sell-step" {{ block.shopify_attributes }}>
+                <span class="sell-step__number" aria-hidden="true">{{ step_number }}</span>
+                <div class="sell-step__body">
+                  <p class="sell-step__label visually-hidden">{{ 'marketplace.sell.step_label' | t: number: step_number }}</p>
+                  {%- if block.settings.title != blank -%}<h3 class="sell-step__title">{{ block.settings.title | escape }}</h3>{%- endif -%}
+                  {%- if block.settings.text != blank -%}<div class="sell-step__text rte">{{ block.settings.text }}</div>{%- endif -%}
+                </div>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ol>
+      </section>
+    {%- endif -%}
+
+    {%- if section.settings.fees_text != blank -%}
+      {%- liquid
+        assign fees_title = section.settings.fees_heading | escape
+        if fees_title == blank
+          assign fees_title = 'marketplace.sell.fees_title' | t
+        endif
+      -%}
+      <section class="sell-block sell-fees" aria-labelledby="SellFees-{{ section.id }}">
+        <div class="sell-fees__head">
+          <span class="sell-fees__icon" aria-hidden="true">{% render 'icon', name: 'tag', size: 'lg' %}</span>
+          <h2 class="sell-block__title" id="SellFees-{{ section.id }}">{{ fees_title }}</h2>
+        </div>
+        <div class="sell-fees__text rte">{{ section.settings.fees_text }}</div>
+      </section>
+    {%- endif -%}
+
+    {%- if faq_count > 0 -%}
+      {%- liquid
+        assign faq_title = section.settings.faq_heading | escape
+        if faq_title == blank
+          assign faq_title = 'marketplace.sell.faq_title' | t
+        endif
+      -%}
+      <section class="sell-block sell-faq" aria-labelledby="SellFaq-{{ section.id }}">
+        <h2 class="sell-block__title" id="SellFaq-{{ section.id }}">{{ faq_title }}</h2>
+        <div class="sell-faq__list">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'faq' and block.settings.question != blank -%}
+              <details class="accordion" {{ block.shopify_attributes }}>
+                <summary class="accordion__summary">
+                  <span>{{ block.settings.question | escape }}</span>
+                  <span class="accordion__icon" aria-hidden="true"></span>
+                </summary>
+                <div class="accordion__content rte">{{ block.settings.answer }}</div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if section.settings.show_closing and open -%}
+      <aside class="sell-cta" aria-labelledby="SellCta-{{ section.id }}">
+        <span class="sell-cta__backdrop" aria-hidden="true"></span>
+        <div class="sell-cta__text">
+          <h2 class="sell-cta__title" id="SellCta-{{ section.id }}">{{ 'marketplace.sell.cta_title' | t }}</h2>
+          <p class="sell-cta__body">{{ 'marketplace.sell.cta_text' | t }}</p>
+        </div>
+        <a class="button button--primary button--lg" href="{{ sell_url }}">
+          <span>{{ button_label }}</span>
+          {%- render 'icon', name: 'arrow-right', size: 'sm' -%}
+        </a>
+      </aside>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+.section--sell-steps .sell { display: flex; flex-direction: column; gap: clamp(var(--space-8), 7vw, var(--space-10)); }
+
+.section--sell-steps .sell-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); align-items: center; }
+@media (min-width: 990px) {
+  .section--sell-steps .sell-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--space-9); }
+  .section--sell-steps .sell-hero--text-only { grid-template-columns: minmax(0, 760px); }
+}
+.section--sell-steps .sell-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.section--sell-steps .sell-hero__eyebrow { color: var(--color-accent); }
+.section--sell-steps .sell-hero__title { font-size: var(--text-4xl); max-width: 16ch; text-wrap: balance; }
+.section--sell-steps .sell-hero__intro { max-width: 52ch; color: var(--color-muted); }
+.section--sell-steps .sell-hero__visual { position: relative; min-width: 0; }
+.section--sell-steps .sell-hero__image { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: calc(var(--radius) * 1.5); }
+.section--sell-steps .sell-hero__mosaic {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  aspect-ratio: 5 / 4;
+  padding: var(--space-6);
+  border-radius: calc(var(--radius) * 1.5);
+  overflow: hidden;
+  isolation: isolate;
+}
+.section--sell-steps .sell-hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55% 70% at 50% 45%, color-mix(in srgb, var(--color-bg) 70%, transparent), transparent 70%),
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 65%),
+    radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 65%),
+    repeating-linear-gradient(135deg, transparent 0 20px, color-mix(in srgb, var(--color-accent) 6%, transparent) 20px 21px),
+    color-mix(in srgb, var(--color-accent) 9%, var(--color-bg));
+}
+.section--sell-steps .sell-hero__avatars { display: flex; flex-wrap: wrap; justify-content: center; max-width: 360px; padding-inline-start: 18px; }
+.section--sell-steps .sell-hero__avatar { margin-inline-start: -18px; margin-block: 6px; transition: transform var(--duration) var(--ease); }
+.section--sell-steps .sell-hero__avatar .seller-avatar { box-shadow: 0 0 0 4px var(--color-bg), var(--shadow-md); }
+.section--sell-steps .sell-hero__avatar:nth-child(even) { transform: translateY(14px); }
+.section--sell-steps .sell-hero__count {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.section--sell-steps .sell-hero__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background-color: var(--color-bg);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+.section--sell-steps .sell-hero__mark .icon { width: 44px; height: 44px; }
+
+.section--sell-steps .sell-apply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-block-start: var(--space-3); }
+.section--sell-steps .sell-apply__note { font-size: var(--text-sm); color: var(--color-muted); }
+.section--sell-steps .sell-closed {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 520px;
+  margin-block-start: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+}
+.section--sell-steps .sell-closed__icon { flex: none; color: var(--color-accent); padding-block-start: 2px; }
+.section--sell-steps .sell-closed__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.section--sell-steps .sell-closed__title { font-weight: 600; }
+.section--sell-steps .sell-closed__body { color: var(--color-muted); font-size: var(--text-sm); }
+.section--sell-steps .sell-closed__link { margin-block-start: var(--space-2); font-weight: 600; }
+
+.section--sell-steps .sell-content { max-width: 760px; }
+.section--sell-steps .sell-block { display: flex; flex-direction: column; gap: var(--space-6); }
+.section--sell-steps .sell-block__title { font-size: var(--text-3xl); text-wrap: balance; }
+
+.section--sell-steps .sell-benefits__grid { --grid-gap: var(--space-4); --grid-row-gap: var(--space-4); }
+.section--sell-steps .sell-benefit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+}
+@media (min-width: 750px) { .section--sell-steps .sell-benefit { padding: var(--space-6) var(--space-5); } }
+.section--sell-steps .sell-benefit__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-block-end: var(--space-2);
+  border-radius: 14px;
+  background-color: var(--color-bg);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+.section--sell-steps .sell-benefit__title { font-size: var(--text-lg); }
+.section--sell-steps .sell-benefit__text { color: var(--color-muted); }
+
+.section--sell-steps .sell-steps__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; counter-reset: none; }
+.section--sell-steps .sell-step { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-4); padding-block-end: var(--space-6); }
+.section--sell-steps .sell-step:last-child { padding-block-end: 0; }
+.section--sell-steps .sell-step::before {
+  content: "";
+  position: absolute;
+  inset-block: 52px 4px;
+  inset-inline-start: 23px;
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--color-line);
+}
+.section--sell-steps .sell-step:last-child::before { display: none; }
+.section--sell-steps .sell-step__number {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--color-fg);
+  color: var(--color-bg);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-heading-weight, 600);
+}
+.section--sell-steps .sell-step:first-child .sell-step__number { background-color: var(--color-accent); color: var(--color-on-accent); }
+.section--sell-steps .sell-step__body { display: flex; flex-direction: column; gap: var(--space-2); padding-block-start: 10px; }
+.section--sell-steps .sell-step__title { font-size: var(--text-lg); }
+.section--sell-steps .sell-step__text { color: var(--color-muted); }
+@media (min-width: 990px) {
+  .section--sell-steps .sell-steps__list { grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr)); gap: var(--space-6); }
+  .section--sell-steps .sell-step { grid-template-columns: minmax(0, 1fr); padding-block-end: 0; }
+  .section--sell-steps .sell-step::before { inset-block: 23px auto; inset-inline: 64px calc(var(--space-6) * -1 + 16px); width: auto; height: 2px; }
+  .section--sell-steps .sell-step__body { padding-block-start: var(--space-2); padding-inline-end: var(--space-4); }
+}
+
+.section--sell-steps .sell-fees {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius) * 1.5);
+}
+@media (min-width: 750px) { .section--sell-steps .sell-fees { padding: var(--space-8); } }
+@media (min-width: 990px) { .section--sell-steps .sell-fees { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-8); align-items: center; } }
+.section--sell-steps .sell-fees__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.section--sell-steps .sell-fees__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg));
+  color: var(--color-accent);
+}
+.section--sell-steps .sell-fees__text { color: var(--color-fg); font-size: var(--text-md); }
+
+.section--sell-steps .sell-faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+@media (min-width: 990px) { .section--sell-steps .sell-faq { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-8); align-items: start; } }
+.section--sell-steps .sell-faq__list .accordion__content { color: var(--color-muted); }
+
+.section--sell-steps .sell-cta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5) var(--space-7);
+  padding: var(--space-7) var(--space-5);
+  border-radius: calc(var(--radius) * 1.5);
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (min-width: 750px) { .section--sell-steps .sell-cta { padding: var(--space-8); } }
+.section--sell-steps .sell-cta__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 60%),
+    radial-gradient(50% 120% at 0% 100%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
+    color-mix(in srgb, var(--color-accent) 8%, var(--color-bg));
+}
+.section--sell-steps .sell-cta__text { display: flex; flex-direction: column; gap: var(--space-2); max-width: 620px; }
+.section--sell-steps .sell-cta__title { font-size: var(--text-3xl); }
+.section--sell-steps .sell-cta__body { color: var(--color-muted); font-size: var(--text-lg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .section--sell-steps .sell-hero__avatar { transition: none; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sell with us page",
+  "tag": "section",
+  "class": "section-sell-steps",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Invites businesses to sell on your site. The apply button goes to the Marketplace application form, and changes to a note while you are not taking applications."
+    },
+    {
+      "type": "header",
+      "content": "Top of the page"
+    },
+    {
+      "type": "checkbox",
+      "id": "main_heading",
+      "label": "Use the heading as the page's main heading",
+      "info": "Turn off when another section above already has the main heading.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label above the heading",
+      "info": "Leave empty to use \"Sell with us\" in the shopper's language."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "info": "Leave empty to use a short invitation in the shopper's language."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave empty to use \"Apply to sell\" in the shopper's language."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_visual",
+      "label": "Show a picture beside the text",
+      "info": "Without a picture it shows the logos of sellers already on the site.",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Picture"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_page_content",
+      "label": "Show the page's own text",
+      "info": "The text written on the page in Website, Pages.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Headings of each part"
+    },
+    {
+      "type": "text",
+      "id": "benefits_heading",
+      "label": "Reasons to sell here",
+      "info": "Leave empty to use \"Why sell here\"."
+    },
+    {
+      "type": "text",
+      "id": "steps_heading",
+      "label": "Steps",
+      "info": "Leave empty to use \"How it works\"."
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "Questions",
+      "info": "Leave empty to use \"Questions sellers ask\"."
+    },
+    {
+      "type": "header",
+      "content": "Fees and payouts"
+    },
+    {
+      "type": "text",
+      "id": "fees_heading",
+      "label": "Heading",
+      "info": "Leave empty to use \"Fees and payouts\"."
+    },
+    {
+      "type": "richtext",
+      "id": "fees_text",
+      "label": "Text",
+      "info": "What you charge sellers and when they are paid. Leave empty to hide this part.",
+      "default": "<p>Explain what you charge, for example a share of each sale, and when sellers are paid, for example every week to their bank account.</p>"
+    },
+    {
+      "type": "header",
+      "content": "End of the page"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_closing",
+      "label": "Repeat the apply button at the end",
+      "info": "Shows only while you are taking applications.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Look"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Reason to sell",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "store", "label": "Shop" },
+            { "value": "user", "label": "Person" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "tag", "label": "Price tag" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "mail", "label": "Mail" },
+            { "value": "return", "label": "Returns" }
+          ],
+          "default": "store"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Add a reason to sell here"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Say in a sentence or two what sellers gain from joining.</p>"
+        }
+      ]
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Name this step"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Explain what the seller does in this step and what happens next.</p>"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Add a question sellers often ask"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Add a short, clear answer.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 24,
+  "presets": [
+    {
+      "name": "Sell with us page",
+      "blocks": [
+        { "type": "benefit", "settings": { "icon": "user", "title": "Reach more shoppers", "text": "<p>Say who visits your site and why they would find this seller's products.</p>" } },
+        { "type": "benefit", "settings": { "icon": "store", "title": "A shop of their own", "text": "<p>Each seller gets a page with their logo, their story and everything they sell.</p>" } },
+        { "type": "benefit", "settings": { "icon": "shield", "title": "Safe payments", "text": "<p>Say how payments are taken and how sellers are protected.</p>" } },
+        { "type": "step", "settings": { "title": "Apply", "text": "<p>Tell us about the shop and what it sells.</p>" } },
+        { "type": "step", "settings": { "title": "Add products", "text": "<p>Once approved, add products with photos, prices and stock.</p>" } },
+        { "type": "step", "settings": { "title": "Start selling", "text": "<p>Products go live after a quick check, and you are told about every order.</p>" } },
+        { "type": "faq", "settings": { "question": "Who can sell here?", "answer": "<p>Say what kind of businesses and products you accept.</p>" } },
+        { "type": "faq", "settings": { "question": "How long does approval take?", "answer": "<p>Say how soon applicants hear back.</p>" } },
+        { "type": "faq", "settings": { "question": "Who sends the orders?", "answer": "<p>Say whether sellers send orders themselves or you do it for them.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

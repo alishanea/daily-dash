@@ -1,0 +1,81 @@
+{%- comment -%}
+  Other products from the seller of the product on the page, with a link to their shop.
+  Prints nothing when the marketplace is off, the product is the site's own, or the seller has
+  nothing else on sale.
+{%- endcomment -%}
+{%- liquid
+  assign mfs_seller = product.seller
+  assign mfs_limit = section.settings.limit | default: 4
+  assign mfs_count = 0
+  if marketplace.enabled and mfs_seller != blank
+    for other in mfs_seller.featured_products
+      if other.id != product.id
+        assign mfs_count = mfs_count | plus: 1
+      endif
+    endfor
+  endif
+-%}
+{%- if mfs_count > 0 -%}
+  {%- liquid
+    if section.settings.heading != blank
+      assign mfs_title = section.settings.heading | escape
+    else
+      assign mfs_title = 'product.more_from_seller' | t: name: mfs_seller.name | escape
+    endif
+    assign mfs_link = 'product.visit_shop' | t
+  -%}
+  <div
+    class="section section--more-from-seller scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}"
+    style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px"
+  >
+    <div class="page-width">
+      <div class="more-from-seller__head">
+        <a class="more-from-seller__avatar" href="{{ mfs_seller.url }}" tabindex="-1" aria-hidden="true">
+          {%- render 'seller-avatar', seller: mfs_seller, size: 'md' -%}
+        </a>
+        <div class="more-from-seller__heading">
+          {%- render 'section-heading', title: mfs_title, link_label: mfs_link, link_url: mfs_seller.url -%}
+        </div>
+      </div>
+      <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 3; --cols-mobile: 2">
+        {%- assign shown = 0 -%}
+        {%- for other in mfs_seller.featured_products -%}
+          {%- if other.id != product.id and shown < mfs_limit -%}
+            {%- assign shown = shown | plus: 1 -%}
+            <li class="grid__item">
+              {%- render 'product-card', product: other, show_seller: false -%}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+{%- else -%}
+  <!-- Nothing else from this seller to show. -->
+{%- endif -%}
+
+{% stylesheet %}
+.more-from-seller__head { display: flex; align-items: center; gap: var(--space-4); margin-block-end: var(--space-6); }
+.more-from-seller__avatar { display: inline-flex; flex-shrink: 0; text-decoration: none; }
+.more-from-seller__heading { flex: 1 1 auto; min-width: 0; }
+.more-from-seller__heading .section-heading { margin: 0; align-items: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "More from the seller",
+  "tag": "section",
+  "class": "section-more-from-seller",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "paragraph", "content": "Other products from the same seller. Hidden when the Marketplace extension is off or the product is your own." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to show More from and the seller's name." },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Products per row on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "presets": [{ "name": "More from the seller" }]
+}
+{% endschema %}

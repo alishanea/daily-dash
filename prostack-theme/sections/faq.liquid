@@ -1,0 +1,125 @@
+{%- comment -%}
+  FAQ: questions that open to show their answer, with the heading beside them on wide screens
+  and an optional "Still have questions?" link. Also tells search engines about the questions
+  with FAQPage structured data.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign contact_url = s.contact_url | default: pages.contact.url
+-%}
+{%- if section.blocks.size > 0 -%}
+<div class="section section--faq scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width">
+    <div class="faq faq--{{ s.layout }}">
+      <div class="faq__intro">
+        {%- if s.eyebrow != blank -%}<p class="eyebrow faq__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="faq__heading">{{ s.heading | escape }}</h2>{%- endif -%}
+        {%- if s.text != blank -%}<div class="rte faq__text">{{ s.text }}</div>{%- endif -%}
+        {%- if s.contact_label != blank and contact_url != blank -%}
+          <a class="button button--secondary faq__contact" href="{{ contact_url }}">{% render 'icon', name: 'chat', size: 'sm' %}{{ s.contact_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      <div class="faq__list">
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          {%- if b.question != blank -%}
+            <details class="accordion faq__item" id="Faq-{{ block.id }}"{% if s.open_first and forloop.first %} open{% endif %} {{ block.shopify_attributes }}>
+              <summary class="accordion__summary">
+                <span class="faq__question">{{ b.question | escape }}</span>
+                <span class="accordion__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="accordion__content rte">{{ b.answer }}</div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- if s.structured_data -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- assign first_entry = true -%}
+    {%- for block in section.blocks -%}
+      {%- if block.settings.question != blank and block.settings.answer != blank -%}
+        {%- unless first_entry %},{% endunless %}
+    {
+      "@type": "Question",
+      "name": {{ block.settings.question | strip | json }},
+      "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip | json }} }
+    }
+        {%- assign first_entry = false -%}
+      {%- endif -%}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+.faq { display: grid; gap: var(--space-6); }
+.faq__intro { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.faq__eyebrow { color: var(--color-accent); }
+.faq__heading { font-size: var(--text-3xl); text-wrap: balance; }
+.faq__text { color: var(--color-muted); }
+.faq__contact { margin-block-start: var(--space-2); gap: var(--space-2); }
+.faq__list { border-block-start: 1px solid var(--color-line); }
+.faq__question { font-weight: 600; font-size: var(--text-md); }
+.faq__item .accordion__content { color: var(--color-muted); max-width: 70ch; }
+.faq--center .faq__intro { align-items: center; text-align: center; max-width: 640px; margin-inline: auto; }
+.faq--center .faq__list { width: 100%; max-width: 820px; margin-inline: auto; }
+@media (min-width: 990px) {
+  .faq--side { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(48px, 6vw, 112px); align-items: start; }
+  .faq--side .faq__intro { position: sticky; inset-block-start: calc(var(--header-height, 64px) + var(--space-5)); }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "section",
+  "class": "section-faq",
+  "max_blocks": 24,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "default": "side",
+      "options": [ { "value": "side", "label": "Heading beside the questions" }, { "value": "center", "label": "Heading above, centred" } ]
+    },
+    { "type": "text", "id": "eyebrow", "label": "Small label above", "default": "Help" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Questions, answered" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>The things shoppers ask most. Add your own questions as blocks.</p>" },
+    { "type": "text", "id": "contact_label", "label": "Contact button label", "default": "Ask us something else" },
+    { "type": "url", "id": "contact_url", "label": "Contact button link", "info": "Defaults to your contact page when it exists." },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": false },
+    { "type": "checkbox", "id": "structured_data", "label": "Tell search engines about these questions", "default": true, "info": "Use on one page only, for questions you answer yourself." },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Add a question shoppers ask" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Give a short, clear answer. Link to a page with more detail if it helps.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Say how long orders usually take to arrive and how shoppers can follow theirs.</p>" } },
+        { "type": "question", "settings": { "question": "Can I return something?", "answer": "<p>Explain how many days shoppers have to send something back and how to start a return.</p>" } },
+        { "type": "question", "settings": { "question": "Who are the sellers?", "answer": "<p>Tell shoppers how sellers are chosen and what they can expect from each one.</p>" } },
+        { "type": "question", "settings": { "question": "How do I pay?", "answer": "<p>List the ways to pay and when the payment is taken.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

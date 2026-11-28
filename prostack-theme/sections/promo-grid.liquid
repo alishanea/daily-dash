@@ -1,0 +1,198 @@
+{%- comment -%}
+  Promo grid: two to four tiles that each point somewhere, with a picture or a drawn backdrop in
+  the tile's own colour scheme. In the "Feature" layout the first tile is tall and the rest sit
+  beside it.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if section.blocks.size > 0 -%}
+<div class="section section--promo-grid scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width stack" style="--stack-gap: var(--space-6)">
+    {%- assign t_title = s.heading | escape -%}
+    {%- assign t_sub = s.subheading | escape -%}
+    {% render 'section-heading', title: t_title, subtitle: t_sub, align: s.heading_align %}
+    <ul class="promo-grid promo-grid--{{ s.layout }} promo-grid--count-{{ section.blocks.size }}" role="list" style="--promo-height: {{ s.tile_height }}px">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign tile_tag = 'div'
+          if b.url != blank
+            assign tile_tag = 'a'
+          endif
+          assign has_image = false
+          if b.image != blank
+            assign has_image = true
+          endif
+          assign big = false
+          if s.layout == 'feature' and forloop.first
+            assign big = true
+          endif
+          assign img_sizes = '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+          if big
+            assign img_sizes = '(min-width: 990px) 50vw, 100vw'
+          endif
+        -%}
+        {%- capture sample -%}{%- unless has_image -%}{{ 'collection' | default_image_tag: class: 'promo-tile__image', alt: '' }}{%- endunless -%}{%- endcapture -%}
+        <li class="promo-grid__item{% if big %} promo-grid__item--big{% endif %}" {{ block.shopify_attributes }}>
+          <{{ tile_tag }} class="promo-tile scheme-{{ b.color_scheme.id | default: 'scheme-2' }} promo-tile--{{ b.text_position }}{% if has_image or sample != blank %} promo-tile--image{% endif %}"{% if b.url != blank %} href="{{ b.url }}"{% endif %} style="--promo-overlay: {{ b.overlay | divided_by: 100.0 }}">
+            {%- if has_image -%}
+              <span class="promo-tile__media">{% render 'image', image: b.image, sizes: img_sizes, widths: '480,640,800,1000,1200,1600', class: 'promo-tile__image' %}</span>
+            {%- else -%}
+              {%- if sample != blank -%}<span class="promo-tile__media">{{ sample }}</span>{%- else -%}<span class="promo-tile__backdrop" aria-hidden="true"><span class="promo-tile__ring"></span></span>{%- endif -%}
+            {%- endif -%}
+            <span class="promo-tile__content">
+              {%- if b.eyebrow != blank -%}<span class="promo-tile__eyebrow eyebrow">{{ b.eyebrow | escape }}</span>{%- endif -%}
+              {%- if b.heading != blank -%}<span class="promo-tile__heading{% if big %} h2{% else %} h3{% endif %}">{{ b.heading | escape }}</span>{%- endif -%}
+              {%- if b.text != blank -%}<span class="promo-tile__text">{{ b.text | escape }}</span>{%- endif -%}
+              {%- if b.button_label != blank -%}
+                <span class="promo-tile__cta">{{ b.button_label | escape }}{% render 'icon', name: 'arrow-right', size: 'sm' %}</span>
+              {%- endif -%}
+            </span>
+          </{{ tile_tag }}>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+.promo-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 750px) {
+  .promo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .promo-grid--count-3.promo-grid--even .promo-grid__item:last-child,
+  .promo-grid--count-3.promo-grid--feature .promo-grid__item--big { grid-column: 1 / -1; }
+}
+@media (min-width: 990px) {
+  .promo-grid--even { grid-template-columns: repeat(var(--promo-cols, 3), minmax(0, 1fr)); }
+  .promo-grid--even.promo-grid--count-2,
+  .promo-grid--even.promo-grid--count-4 { --promo-cols: 2; }
+  .promo-grid--count-3.promo-grid--even .promo-grid__item:last-child { grid-column: auto; }
+  .promo-grid--feature { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--promo-height, 280px), auto); }
+  .promo-grid--feature .promo-grid__item.promo-grid__item--big { grid-row: span 2; grid-column: auto; }
+  .promo-grid--feature.promo-grid--count-2 .promo-grid__item--big { grid-row: auto; }
+  .promo-grid--feature.promo-grid--count-4 { grid-template-columns: 2fr 1fr 1fr; }
+  .promo-grid--feature.promo-grid--count-4 .promo-grid__item:nth-child(4) { grid-column: 2 / -1; }
+}
+.promo-grid__item { display: flex; min-width: 0; }
+.promo-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: var(--promo-height, 280px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.promo-tile__media,
+.promo-tile__backdrop { position: absolute; inset: 0; z-index: -1; }
+.promo-tile__media img,
+.promo-tile__media svg { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+a.promo-tile:hover .promo-tile__media img { transform: scale(1.04); }
+.promo-tile--image::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(10 10 12 / calc(var(--promo-overlay, 0.25) + 0.2)), rgb(10 10 12 / var(--promo-overlay, 0.25)) 60%); }
+.promo-tile--image { color: #fff; }
+.promo-tile--image .promo-tile__eyebrow,
+.promo-tile--image .promo-tile__text { color: rgb(255 255 255 / 0.86); }
+.promo-tile__backdrop {
+  background:
+    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%),
+    var(--color-bg);
+  overflow: hidden;
+}
+.promo-tile__ring {
+  position: absolute;
+  inset-inline-end: -12%;
+  inset-block-start: -30%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-fg) 12%, transparent);
+  box-shadow: 0 0 0 36px color-mix(in srgb, var(--color-fg) 3%, transparent), 0 0 0 37px color-mix(in srgb, var(--color-fg) 10%, transparent), 0 0 0 90px color-mix(in srgb, var(--color-fg) 2%, transparent);
+  transition: transform 900ms var(--ease);
+}
+a.promo-tile:hover .promo-tile__ring { transform: scale(1.06); }
+.promo-tile__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  width: 100%;
+  padding: clamp(20px, 3vw, 36px);
+}
+.promo-tile--top .promo-tile__content { justify-content: flex-start; }
+.promo-tile--center .promo-tile__content { justify-content: center; align-items: center; text-align: center; }
+.promo-tile__heading { max-width: 22ch; text-wrap: balance; }
+.promo-tile__text { max-width: 42ch; color: var(--color-muted); font-size: var(--text-sm); }
+@media (min-width: 750px) { .promo-tile__text { font-size: var(--text-md); } }
+.promo-tile__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  border-block-end: 1px solid currentColor;
+  padding-block-end: 2px;
+}
+.promo-tile__cta .icon { transition: transform var(--duration) var(--ease); }
+a.promo-tile:hover .promo-tile__cta .icon { transform: translateX(3px); }
+[dir="rtl"] a.promo-tile:hover .promo-tile__cta .icon { transform: scaleX(-1) translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .promo-tile__ring, .promo-tile__media img { transition: none; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Promo grid",
+  "tag": "section",
+  "class": "section-promo-grid",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "text", "id": "subheading", "label": "Text under the heading" },
+    {
+      "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "start",
+      "options": [ { "value": "start", "label": "Start" }, { "value": "center", "label": "Centre" } ]
+    },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "default": "feature",
+      "options": [ { "value": "feature", "label": "Feature: first tile large" }, { "value": "even", "label": "Even tiles" } ]
+    },
+    { "type": "range", "id": "tile_height", "label": "Tile height", "min": 200, "max": 480, "step": 20, "unit": "px", "default": 280 },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "promo",
+      "name": "Tile",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Picture" },
+        { "type": "range", "id": "overlay", "label": "Darken the picture", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 20 },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2", "info": "Used when there is no picture." },
+        { "type": "text", "id": "eyebrow", "label": "Small label above" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Add a heading" },
+        { "type": "text", "id": "text", "label": "Text", "default": "A short line about what is inside." },
+        { "type": "text", "id": "button_label", "label": "Link label", "default": "Shop now" },
+        { "type": "url", "id": "url", "label": "Link" },
+        {
+          "type": "select", "id": "text_position", "label": "Words position", "default": "bottom",
+          "options": [ { "value": "top", "label": "Top" }, { "value": "center", "label": "Middle" }, { "value": "bottom", "label": "Bottom" } ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo grid",
+      "blocks": [
+        { "type": "promo", "settings": { "color_scheme": "scheme-3", "eyebrow": "This season", "heading": "Add a heading for your main offer" } },
+        { "type": "promo", "settings": { "color_scheme": "scheme-2" } },
+        { "type": "promo", "settings": { "color_scheme": "scheme-4" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

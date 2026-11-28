@@ -1,0 +1,54 @@
+{%- comment -%}
+  The count and the sort above a grid, for pages without filters (a collection with filtering
+  turned off, and search results). A plain GET form; <facet-form> redraws the results in place
+  once its script runs.
+
+  Parameters:
+  - results (collection or search, required): the object with sort_options and sort_by
+  - section_id (string, required): section.id
+  - count_text (string, required): the count to show, already translated
+  - show_sort (boolean, optional): the sort select; default true
+
+  Swappable blocks: [data-facets-swap="count"].
+  Usage: {% render 'collection-toolbar', results: collection, section_id: section.id, count_text: t_count %}
+{%- endcomment -%}
+{%- liquid
+  assign tb_sort = true
+  if show_sort == false
+    assign tb_sort = false
+  endif
+  assign tb_id = section_id | default: 'toolbar'
+  assign tb_is_search = false
+  if request.page_type == 'search'
+    assign tb_is_search = true
+    assign tb_action = routes.search_url
+  else
+    assign tb_action = results.url | default: request.path
+  endif
+  assign tb_sort_value = results.sort_by | default: results.default_sort_by
+-%}
+<facet-form class="facets-container facets-container--toolbar" data-section-id="{{ tb_id }}" data-results="#ProductGridContainer">
+  <form class="facets__form" action="{{ tb_action }}" method="get" id="ToolbarForm-{{ tb_id }}">
+    {%- if tb_is_search -%}
+      <input type="hidden" name="q" value="{{ results.terms | escape }}">
+    {%- endif -%}
+    <div class="facets__toolbar collection-toolbar">
+      <div class="facets__toolbar-start">
+        <p class="facets__results-count" data-facets-swap="count" role="status">{{ count_text }}</p>
+      </div>
+      {%- if tb_sort and results.sort_options.size > 0 -%}
+        <div class="facets__toolbar-end">
+          <div class="facets__sort">
+            <label class="facets__sort-label" for="{{ tb_id }}-sort">{{ 'filters.sort_by' | t }}</label>
+            <select class="field__input" id="{{ tb_id }}-sort" name="sort_by">
+              {%- for option in results.sort_options -%}
+                <option value="{{ option.value | escape }}"{% if option.value == tb_sort_value %} selected{% endif %}>{{ option.name | escape }}</option>
+              {%- endfor -%}
+            </select>
+          </div>
+          <noscript><button type="submit" class="button button--secondary button--sm">{{ 'filters.apply' | t }}</button></noscript>
+        </div>
+      {%- endif -%}
+    </div>
+  </form>
+</facet-form>

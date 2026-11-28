@@ -1,0 +1,37 @@
+{%- comment -%}
+  A grid of product cards. The first cards load at once, the rest when scrolled to.
+  Parameters:
+  - products (array of products, required)
+  - cols (number, optional): columns on desktop; default 4
+  - cols_tablet (number, optional): default 3
+  - cols_mobile (number, optional): default 2
+  - lazy_after (number, optional): how many cards load at once; default 4
+  - limit (number, optional): the most cards to show
+  - show_seller (boolean, optional): passed to each card
+  - id (string, optional): id on the list, for example 'ProductGridContainer'
+  Usage: {% render 'product-grid', products: collection.products, cols: 4, cols_mobile: 2 %}
+{%- endcomment -%}
+{%- liquid
+  assign grid_cols = cols | default: 4
+  assign grid_cols_tablet = cols_tablet | default: 3
+  assign grid_cols_mobile = cols_mobile | default: 2
+  assign eager_count = lazy_after | default: 4
+  assign grid_limit = limit | default: 50
+-%}
+<ul class="grid product-grid"{% if id != blank %} id="{{ id }}"{% endif %} role="list" style="--cols: {{ grid_cols }}; --cols-tablet: {{ grid_cols_tablet }}; --cols-mobile: {{ grid_cols_mobile }}">
+  {%- for product in products limit: grid_limit -%}
+    {%- liquid
+      assign card_lazy = true
+      if forloop.index <= eager_count
+        assign card_lazy = false
+      endif
+    -%}
+    <li class="grid__item">
+      {%- if show_seller == false -%}
+        {%- render 'product-card', product: product, lazy: card_lazy, show_seller: false -%}
+      {%- else -%}
+        {%- render 'product-card', product: product, lazy: card_lazy -%}
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+</ul>

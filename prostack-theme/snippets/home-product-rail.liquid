@@ -1,0 +1,101 @@
+
+{%- comment -%}
+  DailyDash Home Product Rail
+  Supports responsive product grids and sliders.
+  Existing product-card and product-grid integrations are preserved.
+
+  Parameters:
+  - products (required)
+  - limit (optional): default 8
+  - layout (optional): grid or slider
+  - cols (optional): desktop columns, default 4
+  - cols_mobile (optional): mobile columns, default 2
+  - label (optional): accessible slider label
+  - lazy_after (optional): eager image count, default 4
+{%- endcomment -%}
+
+{%- liquid
+  assign rail_limit = limit | default: 8
+  assign rail_cols = cols | default: 4
+  assign rail_cols_mobile = cols_mobile | default: 2
+  assign rail_eager = lazy_after | default: 4
+  assign rail_tablet = rail_cols | minus: 1 | at_least: 2 | at_most: 3
+-%}
+
+{%- if layout == 'slider' -%}
+
+  <theme-slider class="slider slider--overlay home-rail dd-product-rail">
+
+    <ul
+      class="slider__track"
+      role="list"
+      tabindex="0"
+      {% if label != blank %}
+        aria-label="{{ label | escape }}"
+      {% endif %}
+      style="
+        --slides: {{ rail_cols }};
+        --slides-tablet: {{ rail_tablet }};
+        --slides-mobile: 2.2;
+      "
+    >
+
+      {%- for product in products limit: rail_limit -%}
+
+        {%- assign card_lazy = true -%}
+
+        {%- if forloop.index <= rail_eager -%}
+          {%- assign card_lazy = false -%}
+        {%- endif -%}
+
+        <li class="slider__slide dd-product-rail__slide">
+          {% render 'product-card',
+            product: product,
+            lazy: card_lazy
+          %}
+        </li>
+
+      {%- endfor -%}
+
+    </ul>
+
+    <div class="slider__controls">
+
+      <button
+        type="button"
+        class="icon-button slider__prev dd-product-rail__arrow"
+        data-slider-prev
+        aria-label="{{ 'accessibility.previous_slide' | t }}"
+      >
+        {% render 'icon', name: 'chevron-left' %}
+      </button>
+
+      <button
+        type="button"
+        class="icon-button slider__next dd-product-rail__arrow"
+        data-slider-next
+        aria-label="{{ 'accessibility.next_slide' | t }}"
+      >
+        {% render 'icon', name: 'chevron-right' %}
+      </button>
+
+    </div>
+
+  </theme-slider>
+
+{%- else -%}
+
+  <div class="dd-product-rail dd-product-rail--grid">
+
+    {% render 'product-grid',
+      products: products,
+      limit: rail_limit,
+      cols: rail_cols,
+      cols_tablet: rail_tablet,
+      cols_mobile: rail_cols_mobile,
+      lazy_after: rail_eager
+    %}
+
+  </div>
+
+{%- endif -%}

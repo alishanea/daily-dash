@@ -1,0 +1,815 @@
+
+{% comment %}
+  DAILYDASH — EXPLORE STORES
+  Local business directory with editable Shopify section blocks.
+  Directory listings are not confirmed delivery partners.
+{% endcomment %}
+
+<section id="dd-explore-{{ section.id }}" class="dd-explore">
+  <div class="page-width">
+
+    <!-- INTRODUCTION -->
+    <header class="dd-explore__hero">
+      <div class="dd-explore__intro">
+        <span class="dd-explore__eyebrow">DAILYDASH / LOCAL DIRECTORY</span>
+        <h1>{{ section.settings.heading | escape }}</h1>
+        <p>{{ section.settings.description | escape }}</p>
+
+        <label class="dd-explore__search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input
+            type="search"
+            data-dd-search
+            placeholder="Search stores or categories..."
+            aria-label="Search stores or categories"
+          >
+          <button type="button" data-dd-clear hidden>Clear</button>
+        </label>
+      </div>
+
+      <div class="dd-explore__hero-aside" aria-hidden="true">
+        <span>LOCAL COMMERCE</span>
+        <strong>Discover<br>what's nearby.</strong>
+        <span class="dd-explore__hero-line"></span>
+        <small>KELAKAM · KANNUR</small>
+      </div>
+    </header>
+
+    <!-- CATEGORIES -->
+    <section class="dd-explore__categories">
+      <div class="dd-explore__section-heading">
+        <div>
+          <span class="dd-explore__eyebrow">BROWSE THE DIRECTORY</span>
+          <h2>Find what you need</h2>
+          <p>Explore businesses by category.</p>
+        </div>
+      </div>
+
+      <nav class="dd-explore__category-list" data-dd-categories aria-label="Store categories">
+        <button type="button" class="dd-explore__category is-active"
+          data-category="all" aria-pressed="true">
+          All stores
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Restaurant & Cafe" aria-pressed="false">
+          Restaurants & Cafés
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Bakery & Cakes" aria-pressed="false">
+          Bakery & Cakes
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Grocery & Supermarket" aria-pressed="false">
+          Grocery & Supermarkets
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Medical & Pharmacy" aria-pressed="false">
+          Medical & Pharmacy
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Mobile & Computers" aria-pressed="false">
+          Mobile & Computers
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Electronics" aria-pressed="false">
+          Electronics
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Fruits & Vegetables" aria-pressed="false">
+          Fruits & Vegetables
+        </button>
+        <button type="button" class="dd-explore__category"
+          data-category="Stationery & General" aria-pressed="false">
+          Stationery & General
+        </button>
+      </nav>
+    </section>
+
+    <!-- STORE DIRECTORY -->
+    <section class="dd-explore__stores">
+      <div class="dd-explore__stores-heading">
+        <div>
+          <span class="dd-explore__eyebrow">DISCOVER YOUR NEIGHBOURHOOD</span>
+          <h2 data-dd-heading>All local stores</h2>
+          <p>Independent businesses around Kelakam.</p>
+        </div>
+
+        <label class="dd-explore__sort">
+          <span>Sort by</span>
+          <select data-dd-sort aria-label="Sort stores">
+            <option value="recommended">Recommended</option>
+            <option value="name">Store name</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="dd-explore__count">
+        Showing <strong data-dd-count>{{ section.blocks.size }}</strong> stores
+      </div>
+
+      <div class="dd-explore__grid" data-dd-grid>
+        {% for block in section.blocks %}
+          {% assign store = block.settings %}
+
+          {% if store.name != blank %}
+            <article
+              class="dd-explore__card"
+              data-dd-card
+              data-name="{{ store.name | downcase | escape }}"
+              data-category="{{ store.category | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              <div class="dd-explore__card-top">
+                <span class="dd-explore__initial">
+                  {{ store.name | slice: 0 | upcase | escape }}
+                </span>
+                <span class="dd-explore__listing-label">LOCAL LISTING</span>
+              </div>
+
+              <div class="dd-explore__card-body">
+                <span class="dd-explore__card-category">
+                  {{ store.category | escape }}
+                </span>
+
+                <h3>{{ store.name | escape }}</h3>
+
+                {% if store.description != blank %}
+                  <p class="dd-explore__description">
+                    {{ store.description | escape }}
+                  </p>
+                {% endif %}
+
+                {% if store.address != blank %}
+                  <p class="dd-explore__address">
+                    <span aria-hidden="true">—</span>
+                    {{ store.address | escape }}
+                  </p>
+                {% endif %}
+
+                <div class="dd-explore__card-footer">
+                  <span>Directory listing</span>
+                  <span class="dd-explore__location">Kelakam</span>
+                </div>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="dd-explore__empty" data-dd-empty hidden>
+        <span class="dd-explore__empty-line"></span>
+        <h3>No matching stores</h3>
+        <p>Try another search or choose a different category.</p>
+        <button type="button" data-dd-reset>View all stores</button>
+      </div>
+
+      {% if section.blocks.size == 0 %}
+        <div class="dd-explore__empty">
+          <h3>No stores have been added yet</h3>
+          <p>Add local store blocks in the theme editor to populate this directory.</p>
+        </div>
+      {% endif %}
+
+      <p class="dd-explore__disclaimer">
+        Store information is provided for local directory discovery.
+        DailyDash partnership, delivery availability, operating hours and
+        product availability have not been confirmed. Please contact businesses
+        directly before visiting.
+      </p>
+    </section>
+
+  </div>
+</section>
+
+{% stylesheet %}
+.dd-explore {
+  padding: 34px 0 80px;
+  background: #fafbf8;
+  color: #202820;
+}
+
+.dd-explore .page-width {
+  max-width: 1440px;
+}
+
+.dd-explore__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, .7fr);
+  align-items: center;
+  gap: 50px;
+  min-height: 300px;
+  padding: clamp(28px, 5vw, 66px);
+  border: 1px solid #e4e9e1;
+  border-radius: 4px;
+  background: #f0f4ed;
+}
+
+.dd-explore__intro {
+  max-width: 720px;
+}
+
+.dd-explore__eyebrow {
+  display: block;
+  color: #39834b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.dd-explore__hero h1 {
+  margin: 17px 0 13px;
+  color: #174c2b;
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -.065em;
+}
+
+.dd-explore__intro > p {
+  max-width: 570px;
+  margin: 0;
+  color: #697569;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.dd-explore__search {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: min(100%, 620px);
+  min-height: 55px;
+  margin-top: 27px;
+  padding: 0 16px;
+  border: 1px solid #dfe6dc;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.dd-explore__search svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #174c2b;
+  stroke-width: 1.8;
+}
+
+.dd-explore__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: #202820;
+  font-size: 14px;
+}
+
+.dd-explore__search input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.dd-explore__search button {
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: #174c2b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dd-explore__hero-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 205px;
+  padding: 30px;
+  border-left: 1px solid #d9e3d5;
+  color: #174c2b;
+}
+
+.dd-explore__hero-aside > span:first-child {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.dd-explore__hero-aside strong {
+  margin: 20px 0;
+  font-size: clamp(25px, 3vw, 39px);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.dd-explore__hero-line {
+  width: 45px;
+  height: 2px;
+  background: #39834b;
+}
+
+.dd-explore__hero-aside small {
+  margin-top: 15px;
+  color: #728071;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.dd-explore__categories {
+  padding-top: 52px;
+}
+
+.dd-explore__section-heading h2,
+.dd-explore__stores-heading h2 {
+  margin: 9px 0 6px;
+  color: #202820;
+  font-size: clamp(26px, 3vw, 35px);
+  font-weight: 750;
+  letter-spacing: -.05em;
+}
+
+.dd-explore__section-heading p,
+.dd-explore__stores-heading p {
+  margin: 0;
+  color: #788177;
+  font-size: 14px;
+}
+
+.dd-explore__category-list {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  margin-top: 20px;
+  padding: 0;
+  border-bottom: 1px solid #dfe5dc;
+  scrollbar-width: thin;
+}
+
+.dd-explore__category {
+  flex: 0 0 auto;
+  min-height: 49px;
+  padding: 0 17px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #667066;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dd-explore__category:hover,
+.dd-explore__category.is-active {
+  border-bottom-color: #174c2b;
+  background: transparent;
+  color: #174c2b;
+}
+
+.dd-explore__stores {
+  padding-top: 52px;
+}
+
+.dd-explore__stores-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dd-explore__sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #788177;
+  font-size: 13px;
+}
+
+.dd-explore__sort select {
+  min-height: 43px;
+  padding: 0 13px;
+  border: 1px solid #dfe5dc;
+  border-radius: 3px;
+  background: #fff;
+  color: #202820;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.dd-explore__count {
+  margin: 25px 0 17px;
+  color: #788177;
+  font-size: 13px;
+}
+
+.dd-explore__count strong {
+  color: #174c2b;
+}
+
+.dd-explore__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dd-explore__card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e7df;
+  border-radius: 3px;
+  background: #fff;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.dd-explore__card:hover {
+  transform: translateY(-2px);
+  border-color: #aabca5;
+}
+
+.dd-explore__card[hidden] {
+  display: none !important;
+}
+
+.dd-explore__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  padding: 15px 18px;
+  background: #f0f4ed;
+}
+
+.dd-explore__initial {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid #d9e2d5;
+  background: #fff;
+  color: #174c2b;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.dd-explore__listing-label {
+  color: #788177;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.dd-explore__card-body {
+  padding: 19px 18px;
+}
+
+.dd-explore__card-category {
+  color: #39834b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.dd-explore__card-body h3 {
+  margin: 9px 0;
+  color: #202820;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+
+.dd-explore__description {
+  min-height: 36px;
+  margin: 0 0 12px;
+  color: #788177;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dd-explore__address {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  color: #788177;
+  font-size: 12px;
+}
+
+.dd-explore__card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 13px;
+  border-top: 1px solid #edf0eb;
+  color: #788177;
+  font-size: 10px;
+}
+
+.dd-explore__location {
+  color: #39834b;
+  font-weight: 700;
+}
+
+.dd-explore__empty {
+  padding: 65px 20px;
+  border: 1px solid #e2e7df;
+  background: #fff;
+  text-align: center;
+}
+
+.dd-explore__empty[hidden] {
+  display: none !important;
+}
+
+.dd-explore__empty-line {
+  display: block;
+  width: 35px;
+  height: 2px;
+  margin: 0 auto 20px;
+  background: #39834b;
+}
+
+.dd-explore__empty h3 {
+  margin: 0 0 8px;
+  color: #174c2b;
+  font-size: 23px;
+}
+
+.dd-explore__empty p {
+  color: #788177;
+  font-size: 14px;
+}
+
+.dd-explore__empty button {
+  margin-top: 12px;
+  padding: 12px 19px;
+  border: 1px solid #174c2b;
+  border-radius: 2px;
+  background: #174c2b;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dd-explore__disclaimer {
+  max-width: 900px;
+  margin-top: 27px;
+  color: #879087;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media(max-width: 990px) {
+  .dd-explore__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width: 650px) {
+  .dd-explore {
+    padding: 20px 0 48px;
+  }
+
+  .dd-explore__hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: 27px 20px;
+  }
+
+  .dd-explore__hero-aside {
+    display: none;
+  }
+
+  .dd-explore__hero h1 {
+    font-size: 39px;
+  }
+
+  .dd-explore__categories,
+  .dd-explore__stores {
+    padding-top: 38px;
+  }
+
+  .dd-explore__stores-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dd-explore__sort {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dd-explore__sort select {
+    flex: 1;
+  }
+
+  .dd-explore__grid {
+    gap: 11px;
+  }
+
+  .dd-explore__card-top {
+    min-height: 65px;
+    padding: 11px;
+  }
+
+  .dd-explore__initial {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dd-explore__card-body {
+    padding: 13px;
+  }
+
+  .dd-explore__card-body h3 {
+    font-size: 15px;
+  }
+
+  .dd-explore__card-footer {
+    flex-direction: column;
+  }
+}
+{% endstylesheet %}
+
+<script>
+(() => {
+  const root = document.getElementById('dd-explore-{{ section.id }}');
+
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+
+  const search = root.querySelector('[data-dd-search]');
+  const clear = root.querySelector('[data-dd-clear]');
+  const sort = root.querySelector('[data-dd-sort]');
+  const grid = root.querySelector('[data-dd-grid]');
+  const count = root.querySelector('[data-dd-count]');
+  const empty = root.querySelector('[data-dd-empty]');
+  const heading = root.querySelector('[data-dd-heading]');
+  const reset = root.querySelector('[data-dd-reset]');
+  const buttons = [...root.querySelectorAll('[data-category]')];
+  const cards = [...root.querySelectorAll('[data-dd-card]')];
+
+  if (!search || !sort || !grid) return;
+
+  let activeCategory = 'all';
+
+  function update() {
+    const query = search.value.trim().toLowerCase();
+
+    cards.forEach(card => {
+      const name = card.dataset.name || '';
+      const category = card.dataset.category || '';
+
+      const matchesSearch =
+        name.includes(query) ||
+        category.toLowerCase().includes(query);
+
+      const matchesCategory =
+        activeCategory === 'all' ||
+        category === activeCategory;
+
+      card.hidden = !(matchesSearch && matchesCategory);
+    });
+
+    const visible = cards.filter(card => !card.hidden);
+
+    if (sort.value === 'name') {
+      visible.sort((a, b) =>
+        a.dataset.name.localeCompare(b.dataset.name)
+      );
+
+      visible.forEach(card => grid.appendChild(card));
+    }
+
+    if (count) count.textContent = visible.length;
+    if (empty) empty.hidden = visible.length !== 0;
+    if (clear) clear.hidden = query.length === 0;
+
+    if (heading) {
+      heading.textContent = activeCategory === 'all'
+        ? 'All local stores'
+        : activeCategory;
+    }
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+
+      buttons.forEach(item => {
+        const selected = item === button;
+        item.classList.toggle('is-active', selected);
+        item.setAttribute('aria-pressed', String(selected));
+      });
+
+      update();
+    });
+  });
+
+  search.addEventListener('input', update);
+  sort.addEventListener('change', update);
+
+  if (clear) {
+    clear.addEventListener('click', () => {
+      search.value = '';
+      update();
+      search.focus();
+    });
+  }
+
+  if (reset) {
+    reset.addEventListener('click', () => {
+      activeCategory = 'all';
+      search.value = '';
+      sort.value = 'recommended';
+
+      buttons.forEach(button => {
+        const selected = button.dataset.category === 'all';
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+
+      update();
+    });
+  }
+
+  update();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "DailyDash store directory",
+  "tag": "section",
+  "class": "section-dd-directory",
+  "max_blocks": 50,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page heading",
+      "default": "Explore Local Stores"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Page description",
+      "default": "Discover independent businesses and everyday essentials around Kelakam."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "store",
+      "name": "Local store",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Store name"
+        },
+        {
+          "type": "select",
+          "id": "category",
+          "label": "Category",
+          "options": [
+            { "value": "Restaurant & Cafe", "label": "Restaurants & Cafes" },
+            { "value": "Bakery & Cakes", "label": "Bakery & Cakes" },
+            { "value": "Grocery & Supermarket", "label": "Grocery & Supermarkets" },
+            { "value": "Medical & Pharmacy", "label": "Medical & Pharmacy" },
+            { "value": "Mobile & Computers", "label": "Mobile & Computers" },
+            { "value": "Electronics", "label": "Electronics" },
+            { "value": "Fruits & Vegetables", "label": "Fruits & Vegetables" },
+            { "value": "Stationery & General", "label": "Stationery & General" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Short description"
+        },
+        {
+          "type": "text",
+          "id": "address",
+          "label": "Address"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "DailyDash store directory"
+    }
+  ]
+}
+{% endschema %}

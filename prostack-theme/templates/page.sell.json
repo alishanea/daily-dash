@@ -1,0 +1,105 @@
+{
+  "sections": {
+    "main": {
+      "type": "sell-steps",
+      "settings": {
+        "main_heading": true,
+        "eyebrow": "",
+        "heading": "",
+        "text": "",
+        "button_label": "",
+        "show_visual": true,
+        "show_page_content": true,
+        "benefits_heading": "",
+        "steps_heading": "",
+        "faq_heading": "",
+        "fees_heading": "",
+        "fees_text": "<p>Explain what you charge, for example a share of each sale, and when sellers are paid, for example every week to their bank account.</p>",
+        "show_closing": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 32,
+        "padding_bottom": 80
+      },
+      "blocks": {
+        "benefit_reach": {
+          "type": "benefit",
+          "settings": {
+            "icon": "user",
+            "title": "Reach more shoppers",
+            "text": "<p>Say who visits your site and why they would find this seller's products.</p>"
+          }
+        },
+        "benefit_shop": {
+          "type": "benefit",
+          "settings": {
+            "icon": "store",
+            "title": "A shop of their own",
+            "text": "<p>Each seller gets a page with their logo, their story and everything they sell.</p>"
+          }
+        },
+        "benefit_payments": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Safe payments",
+            "text": "<p>Say how payments are taken and how sellers are protected.</p>"
+          }
+        },
+        "step_apply": {
+          "type": "step",
+          "settings": {
+            "title": "Apply",
+            "text": "<p>Tell us about the shop and what it sells.</p>"
+          }
+        },
+        "step_products": {
+          "type": "step",
+          "settings": {
+            "title": "Add products",
+            "text": "<p>Once approved, add products with photos, prices and stock.</p>"
+          }
+        },
+        "step_sell": {
+          "type": "step",
+          "settings": {
+            "title": "Start selling",
+            "text": "<p>Products go live after a quick check, and you are told about every order.</p>"
+          }
+        },
+        "faq_who": {
+          "type": "faq",
+          "settings": {
+            "question": "Who can sell here?",
+            "answer": "<p>Say what kind of businesses and products you accept.</p>"
+          }
+        },
+        "faq_time": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does approval take?",
+            "answer": "<p>Say how soon applicants hear back.</p>"
+          }
+        },
+        "faq_orders": {
+          "type": "faq",
+          "settings": {
+            "question": "Who sends the orders?",
+            "answer": "<p>Say whether sellers send orders themselves or you do it for them.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "benefit_reach",
+        "benefit_shop",
+        "benefit_payments",
+        "step_apply",
+        "step_products",
+        "step_sell",
+        "faq_who",
+        "faq_time",
+        "faq_orders"
+      ]
+    }
+  },
+  "order": ["main"]
+}

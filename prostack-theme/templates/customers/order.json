@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-order",
+      "settings": {
+        "show_reorder": true,
+        "show_status_link": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": ["main"]
+}

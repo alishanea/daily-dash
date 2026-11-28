@@ -1,0 +1,36 @@
+{%- comment -%}
+  The badges on a product's picture: sold out, sale and new (published within the number of
+  days set in the theme settings). Prints the wrapper only when there is a badge.
+  Parameters:
+  - product (product, required)
+  Usage: {% render 'product-badges', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign show_new = false
+  assign new_days = settings.badge_new_days | default: 0
+  if new_days > 0 and product.published_at != blank
+    assign now_s = 'now' | date: '%s' | plus: 0
+    assign published_s = product.published_at | date: '%s' | plus: 0
+    assign age_days = now_s | minus: published_s | divided_by: 86400
+    if age_days < new_days
+      assign show_new = true
+    endif
+  endif
+  assign on_sale = false
+  if product.compare_at_price != blank and product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+-%}
+{%- comment -%} DailyDash: the price line already shows the saving, so only Sold out is shown here. {%- endcomment -%}
+{%- if product.available == false -%}
+  <div class="product-card__badges">
+    {%- if product.available == false -%}
+      <span class="badge badge--soldout">{{ 'products.sold_out' | t }}</span>
+    {%- elsif on_sale -%}
+      <span class="badge badge--sale">{{ 'products.sale' | t }}</span>
+    {%- endif -%}
+    {%- if show_new and product.available -%}
+      <span class="badge badge--new">{{ 'products.new' | t }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

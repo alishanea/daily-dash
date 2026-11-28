@@ -1,0 +1,140 @@
+{%- comment -%}
+  The option choosers on the product page: buttons (default) or dropdowns, with colour swatches
+  for an option named Colour or Color. Prints nothing for a product with only one variant.
+  Parameters:
+  - product (product, required)
+  - section_id (string, required): ties the picker to its section for variant updates
+  - style (string, optional): 'buttons' (default) or 'dropdown'
+  - swatches (boolean, optional): colour dots for Colour or Color options; default true
+  - update_url (boolean, optional): put ?variant= in the address; default true
+  Usage: {% render 'product-variant-picker', product: product, section_id: section.id, style: 'buttons' %}
+{%- endcomment -%}
+{%- unless product.has_only_default_variant -%}
+  {%- liquid
+    assign p_style = style | default: 'buttons'
+    assign p_swatches = true
+    if swatches == false
+      assign p_swatches = false
+    endif
+  -%}
+  <variant-picker
+    class="variant-picker variant-picker--{{ p_style }}"
+    data-section-id="{{ section_id }}"
+    data-product-url="{{ product.url }}"
+    {% if update_url == false %}data-update-url="false"{% endif %}
+  >
+    <script type="application/json" data-variants>{{ product.variants | json }}</script>
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_key = option.name | downcase | strip
+        assign is_colour = false
+        if p_swatches
+          if option_key == 'colour' or option_key == 'color' or option_key == 'colours' or option_key == 'colors'
+            assign is_colour = true
+          endif
+        endif
+        assign option_id = section_id | append: '-option-' | append: option.position
+      -%}
+      {%- if p_style == 'dropdown' and is_colour == false -%}
+        <div class="field variant-picker__option variant-picker__option--select">
+          <label class="field__label variant-picker__legend" for="{{ option_id }}">{{ option.name | escape }}</label>
+          <select class="field__input variant-picker__select" id="{{ option_id }}" name="option{{ option.position }}">
+            {%- for value in option.values -%}
+              <option value="{{ value.name | escape }}"{% if value.name == option.selected_value %} selected{% endif %}>
+                {{- value.name | escape -}}
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- else -%}
+        <fieldset class="variant-picker__option{% if is_colour %} variant-picker__option--swatch{% endif %}">
+          <legend class="variant-picker__legend">
+            {{- option.name | escape -}}<span data-selected-value="{{ option.position }}">{{ option.selected_value | escape }}</span>
+          </legend>
+          <div class="variant-picker__values">
+            {%- for value in option.values -%}
+              {%- assign value_id = option_id | append: '-' | append: forloop.index -%}
+              <input
+                class="variant-picker__input"
+                type="radio"
+                id="{{ value_id }}"
+                name="option{{ option.position }}"
+                value="{{ value.name | escape }}"
+                {% if value.name == option.selected_value %}checked{% endif %}
+                data-available="{{ value.available }}"
+              >
+              {%- if is_colour -%}
+                {%- liquid
+                  assign swatch_image = value.variant.featured_media.preview_image | default: value.variant.featured_media | default: value.variant.image
+                  assign colour_word = value.name | downcase | strip | remove: ' ' | remove: '-' | remove: '_'
+                  case colour_word
+                    when 'oat', 'oatmeal'
+                      assign swatch_colour = '#d9cdb4'
+                    when 'sage'
+                      assign swatch_colour = '#a3b18a'
+                    when 'charcoal'
+                      assign swatch_colour = '#3a3d40'
+                    when 'sand'
+                      assign swatch_colour = '#d8c3a0'
+                    when 'cream', 'ecru'
+                      assign swatch_colour = '#f1e9d6'
+                    when 'natural', 'undyed'
+                      assign swatch_colour = '#e7dcc8'
+                    when 'stone'
+                      assign swatch_colour = '#b9b2a6'
+                    when 'clay', 'terracotta'
+                      assign swatch_colour = '#c46a4a'
+                    when 'rust'
+                      assign swatch_colour = '#a8492b'
+                    when 'mustard'
+                      assign swatch_colour = '#d1a128'
+                    when 'forest', 'forestgreen'
+                      assign swatch_colour = '#2f5a3c'
+                    when 'moss'
+                      assign swatch_colour = '#7a8450'
+                    when 'cognac', 'tan'
+                      assign swatch_colour = '#a0612f'
+                    when 'mocha', 'espresso'
+                      assign swatch_colour = '#5b4033'
+                    when 'blush'
+                      assign swatch_colour = '#e8b8b0'
+                    when 'dustyrose', 'rose'
+                      assign swatch_colour = '#c99192'
+                    when 'denim'
+                      assign swatch_colour = '#4a6788'
+                    when 'midnight'
+                      assign swatch_colour = '#1f2a44'
+                    when 'graphite'
+                      assign swatch_colour = '#4b4f54'
+                    when 'mint'
+                      assign swatch_colour = '#bfe3cf'
+                    when 'lilac'
+                      assign swatch_colour = '#c8b6db'
+                    when 'multi', 'multicolour', 'multicolor', 'rainbow'
+                      assign swatch_colour = 'conic-gradient(#e85d5d, #f2c14e, #6cc28f, #4f8fd8, #a46ad8, #e85d5d)'
+                    else
+                      assign swatch_colour = colour_word
+                  endcase
+                -%}
+                <label class="variant-picker__label variant-picker__label--swatch{% unless value.available %} is-unavailable{% endunless %}" for="{{ value_id }}" title="{{ value.name | escape }}">
+                  <span class="variant-picker__swatch" aria-hidden="true">
+                    {%- if swatch_image != blank -%}
+                      {%- render 'image', image: swatch_image, sizes: '40px', widths: '40,80,120', ratio: 1, alt: '' -%}
+                    {%- else -%}
+                      <span class="variant-picker__swatch-fill" style="background: {{ swatch_colour | escape }}"></span>
+                    {%- endif -%}
+                  </span>
+                  <span class="variant-picker__swatch-name">{{ value.name | escape }}</span>
+                </label>
+              {%- else -%}
+                <label class="variant-picker__label{% unless value.available %} is-unavailable{% endunless %}" for="{{ value_id }}">
+                  {{- value.name | escape -}}
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
+    {%- endfor -%}
+  </variant-picker>
+{%- endunless -%}

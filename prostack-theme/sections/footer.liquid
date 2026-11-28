@@ -1,0 +1,532 @@
+{%- comment -%}
+  Footer: columns built from blocks (about the shop, menus, newsletter, social links and an
+  invitation to sell when the marketplace takes applications), then a bottom row with the
+  country and language pickers, payment icons, the year and shop name, and the policy links.
+  Newsletter: posts to /contact with the "newsletter" tag; the platform comes back to this page
+  with ?contact_posted=true, and <newsletter-form> in assets/header.js shows the thank you
+  message in the form that sent it.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign show_localization = false
+  if s.show_country or s.show_language
+    if localization.available_countries.size > 1 or localization.available_languages.size > 1
+      assign show_localization = true
+    endif
+  endif
+  assign year = 'now' | date: '%Y'
+  assign shop_name = shop.name | escape
+-%}
+
+<footer class="section section--footer footer scheme-{{ s.color_scheme.id | default: 'scheme-2' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width">
+    {%- if section.blocks.size > 0 -%}
+      <div class="footer__grid">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'brand' -%}
+              <div class="footer__block footer__brand stack" style="--stack-gap: var(--space-4)" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_logo -%}
+                  <a class="footer__logo" href="{{ routes.root_url }}">
+                    {%- assign logo = block.settings.logo -%}
+                    {%- if logo != blank -%}
+                      {%- assign logo_height = block.settings.logo_height -%}
+                      {%- assign logo_width = logo_height | times: logo.aspect_ratio | round -%}
+                      {%- assign logo_w2 = logo_width | times: 2 -%}
+                      {%- assign logo_widths = logo_width | append: ',' | append: logo_w2 -%}
+                      {{
+                        logo
+                        | image_url: width: logo_w2
+                        | image_tag:
+                          widths: logo_widths,
+                          sizes: logo_width,
+                          width: logo_width,
+                          height: logo_height,
+                          loading: 'lazy',
+                          alt: shop.name,
+                          class: 'footer__logo-image'
+                      }}
+                    {%- else -%}
+                      <span class="footer__logo-text">{{ shop_name }}</span>
+                    {%- endif -%}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="footer__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <div class="footer__text rte">{{ block.settings.text }}</div>
+                {%- endif -%}
+                {%- if block.settings.show_social -%}
+                  {%- render 'social-icons', class: 'footer__social' -%}
+                {%- endif -%}
+              </div>
+
+            {%- when 'menu' -%}
+              {%- assign menu = block.settings.menu -%}
+              {%- if menu == blank -%}{%- assign menu = linklists['footer'] -%}{%- endif -%}
+              {%- if menu.links.size > 0 -%}
+                {%- assign menu_heading = block.settings.heading | default: menu.title -%}
+                <nav class="footer__block footer__menu" aria-labelledby="FooterMenu-{{ block.id }}" {{ block.shopify_attributes }}>
+                  <h2 class="footer__heading" id="FooterMenu-{{ block.id }}">{{ menu_heading | escape }}</h2>
+                  <ul class="footer__links" role="list">
+                    {%- for link in menu.links -%}
+                      <li>
+                        <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </nav>
+              {%- endif -%}
+
+            {%- when 'text' -%}
+              {%- if block.settings.heading != blank or block.settings.text != blank -%}
+                <div class="footer__block footer__about" {{ block.shopify_attributes }}>
+                  {%- if block.settings.heading != blank -%}
+                    <h2 class="footer__heading">{{ block.settings.heading | escape }}</h2>
+                  {%- endif -%}
+                  {%- if block.settings.text != blank -%}
+                    <div class="footer__text rte">{{ block.settings.text }}</div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'newsletter' -%}
+              {%- liquid
+                assign form_id = 'FooterNewsletter-' | append: block.id
+                assign return_path = request.path | append: '?newsletter=' | append: block.id
+              -%}
+              <div class="footer__block footer__newsletter" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="footer__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <div class="footer__text rte">{{ block.settings.text }}</div>
+                {%- endif -%}
+                <newsletter-form class="footer-newsletter" data-form-id="{{ block.id }}">
+                  {%- form 'customer', id: form_id, class: 'footer-newsletter__form', return_to: return_path, novalidate: 'novalidate' -%}
+                    <input type="hidden" name="contact[tags]" value="newsletter">
+                    {%- comment -%} Left empty by people; bots fill it. Drawn here so the platform does not add its own off screen copy, which widens the page in right to left. {%- endcomment -%}
+                    <div class="footer-newsletter__trap" aria-hidden="true">
+                      <label for="{{ form_id }}-website">{{ 'newsletter.leave_empty' | t }}</label>
+                      <input type="text" id="{{ form_id }}-website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
+                    <div class="field field--inline footer-newsletter__field">
+                      <label class="visually-hidden" for="{{ form_id }}-email">{{ 'newsletter.email_label' | t }}</label>
+                      <input
+                        class="field__input footer-newsletter__input"
+                        type="email"
+                        id="{{ form_id }}-email"
+                        name="contact[email]"
+                        autocomplete="email"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        required
+                        placeholder="{{ 'newsletter.placeholder' | t }}"
+                        aria-describedby="{{ form_id }}-error"
+                      >
+                      <button type="submit" class="button button--primary footer-newsletter__submit">
+                        <span class="footer-newsletter__submit-text">{{ 'newsletter.submit' | t }}</span>
+                        {%- render 'icon', name: 'arrow-right', size: 'sm', class: 'footer-newsletter__submit-icon' -%}
+                      </button>
+                    </div>
+                    <p class="field__error footer-newsletter__error" id="{{ form_id }}-error" data-newsletter-error hidden>
+                      {%- render 'icon', name: 'alert', size: 'sm' -%}
+                      {{ 'newsletter.invalid_email' | t }}
+                    </p>
+                    {%- if block.settings.show_note -%}
+                      <p class="footer-newsletter__note">{{ 'newsletter.privacy_note' | t }}</p>
+                    {%- endif -%}
+                  {%- endform -%}
+                  <div class="form-success footer-newsletter__success" role="status" data-newsletter-success hidden>
+                    <strong class="footer-newsletter__success-title">
+                      {%- render 'icon', name: 'check', size: 'sm' -%}
+                      {{ 'newsletter.success_title' | t }}
+                    </strong>
+                    <span>{{ 'newsletter.success' | t }}</span>
+                  </div>
+                </newsletter-form>
+              </div>
+
+            {%- when 'social' -%}
+              {%- capture social_icons -%}{%- render 'social-icons', class: 'footer__social' -%}{%- endcapture -%}
+              {%- assign social_heading = block.settings.heading -%}
+              {%- if social_heading == blank -%}{%- assign social_heading = 'footer.follow_us' | t -%}{%- endif -%}
+              {%- if social_icons != blank -%}
+                <div class="footer__block footer__follow" {{ block.shopify_attributes }}>
+                  <h2 class="footer__heading">{{ social_heading | escape }}</h2>
+                  {{ social_icons }}
+                </div>
+              {%- elsif request.design_mode -%}
+                <div class="footer__block footer__follow" {{ block.shopify_attributes }}>
+                  <h2 class="footer__heading">{{ social_heading | escape }}</h2>
+                  <p class="footer__text">{{ 'footer.social_empty' | t }}</p>
+                </div>
+              {%- endif -%}
+
+            {%- when 'sell' -%}
+              {%- if marketplace.enabled and marketplace.sell_url != blank -%}
+                <div class="footer__block footer__sell" {{ block.shopify_attributes }}>
+                  <div class="footer-sell">
+                    <span class="footer-sell__icon" aria-hidden="true">{%- render 'icon', name: 'store' -%}</span>
+                    <h2 class="footer-sell__title">{{ 'footer.sell_title' | t }}</h2>
+                    <p class="footer-sell__text">{{ 'footer.sell_text' | t }}</p>
+                    <a class="button button--secondary button--sm footer-sell__link" href="{{ marketplace.sell_url }}">
+                      {{- 'footer.sell_link' | t -}}
+                      {%- render 'icon', name: 'arrow-right', size: 'sm' -%}
+                    </a>
+                  </div>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="footer__bottom">
+      <div class="footer__bottom-start">
+        <p class="footer__copyright">
+          {{- 'footer.copyright' | t: year: year, shop: shop_name -}}
+        </p>
+        {%- if s.show_policies and shop.policies.size > 0 -%}
+          <nav class="footer__policies" aria-label="{{ 'footer.policies' | t }}">
+            <ul class="footer__policy-list" role="list">
+              {%- for policy in shop.policies -%}
+                {%- if policy.url != blank -%}
+                  <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      </div>
+      <div class="footer__bottom-end">
+        {%- if show_localization -%}
+          <div class="footer__localization">
+            <h2 class="visually-hidden">{{ 'footer.language_and_region' | t }}</h2>
+            {%- render 'localization', id: 'FooterLocalization', show_country: s.show_country, show_language: s.show_language -%}
+          </div>
+        {%- endif -%}
+        {%- if s.show_payment_icons -%}
+          {%- render 'payment-icons', class: 'footer__payment' -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="{{ 'header.js' | asset_url }}"></script>
+
+{% stylesheet %}
+  .section--footer.footer { padding-block: calc(var(--section-pt) * 0.67) calc(var(--section-pb) * 0.67); }
+  .section--footer .footer__grid > .footer__sell { grid-column: 1 / -1; }
+  .section--footer .footer__heading { margin-block-end: var(--space-4, 16px); }
+  .section--footer .footer__brand .footer__heading,
+  .section--footer .footer__newsletter .footer__heading { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: var(--font-heading-weight, 600); letter-spacing: -0.01em; }
+  .section--footer .footer__text { margin-block-end: var(--space-4, 16px); }
+  .section--footer .footer__brand .footer__text { margin-block-end: 0; }
+  .section--footer .footer__text > :last-child { margin-block-end: 0; }
+  .section--footer .footer__links a[aria-current="page"] { color: var(--color-fg); font-weight: 600; }
+  .section--footer .footer__logo { display: inline-flex; color: inherit; text-decoration: none; }
+  .section--footer .footer__logo-image { width: auto; height: auto; max-width: 100%; }
+  .section--footer .footer__logo-text { font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--font-heading-weight, 600); letter-spacing: -0.02em; }
+  .section--footer .footer__social { margin-inline-start: calc(var(--space-2, 8px) * -1); }
+  .section--footer .social-icons__link:hover { background-color: var(--color-bg); }
+
+  .footer-newsletter { display: block; max-width: 440px; }
+  .footer-newsletter__form { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+  .footer-newsletter__field { position: relative; gap: 0; }
+  .footer-newsletter__input.field__input { min-width: 0; padding-inline-end: 56px; border-radius: var(--radius-btn, 999px); background-color: var(--color-bg); }
+  .footer-newsletter__submit.button {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-end: 4px;
+    min-height: 0;
+    width: 40px;
+    padding: 0;
+    border-radius: var(--radius-btn, 999px);
+  }
+  .footer-newsletter__submit-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .footer-newsletter__submit .icon { margin: 0; }
+  [dir="rtl"] .footer-newsletter__submit .icon { transform: scaleX(-1); }
+  .footer-newsletter__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .footer-newsletter__error[hidden] { display: none; }
+  .footer-newsletter__note { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
+  .footer-newsletter__success { gap: var(--space-1, 4px); }
+  .footer-newsletter__success[hidden] { display: none; }
+  .footer-newsletter__success:focus { outline: none; }
+  .footer-newsletter__success-title { display: inline-flex; align-items: center; gap: var(--space-2, 8px); }
+
+  .footer-sell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2, 8px);
+    padding: var(--space-5, 24px);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius, 12px);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 60%),
+      var(--color-bg);
+  }
+  .footer-sell__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-block-end: var(--space-1, 4px);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg));
+    color: var(--color-accent);
+  }
+  .footer-sell__title { margin: 0; font-size: var(--text-lg); }
+  .footer-sell__text { margin: 0 0 var(--space-2, 8px); color: var(--color-muted); }
+  .footer-sell__link .icon { transition: transform var(--duration, 200ms) var(--ease, ease); }
+  .footer-sell__link:hover .icon { transform: translateX(3px); }
+  [dir="rtl"] .footer-sell__link .icon { transform: scaleX(-1); }
+  [dir="rtl"] .footer-sell__link:hover .icon { transform: translateX(-3px) scaleX(-1); }
+
+  .section--footer .footer__bottom { align-items: center; }
+  .footer__bottom-start,
+  .footer__bottom-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 12px) var(--space-5, 24px); }
+  .footer__copyright { margin: 0; }
+  .footer__policy-list { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); margin: 0; padding: 0; list-style: none; }
+  .footer__policy-list a { color: inherit; text-decoration: none; }
+  .footer__policy-list a:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .footer__localization .localization__field .field__input { background-color: var(--color-bg); }
+
+  @media (min-width: 750px) {
+    .section--footer.footer { padding-block: var(--section-pt) var(--section-pb); }
+  }
+  @media (min-width: 990px) {
+    .section--footer .footer__grid { display: flex; flex-wrap: wrap; gap: var(--space-7, 48px) var(--space-8, 64px); }
+    .section--footer .footer__block { flex: 1 1 140px; min-width: 0; }
+    .section--footer .footer__brand,
+    .section--footer .footer__newsletter { flex: 2 1 300px; max-width: 420px; }
+    .section--footer .footer__sell { flex: 1.6 1 260px; max-width: 360px; }
+    .section--footer .footer__grid > .footer__sell { grid-column: auto; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer",
+  "tag": "div",
+  "class": "section-footer",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "Bottom row"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "Show the country picker",
+      "info": "Only when the site sells to more than one country.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show the language picker",
+      "info": "Only when the site has more than one language.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show policy links",
+      "info": "Add your policies in Settings, Policies.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "About the shop",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_logo",
+          "label": "Show the logo",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo",
+          "info": "Leave empty to show the shop name."
+        },
+        {
+          "type": "range",
+          "id": "logo_height",
+          "label": "Logo height",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add a few words about your shop and what makes it special.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show social media links",
+          "info": "Add your links in Theme settings, Social media.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Leave empty to use the menu's name."
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Add a heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Share opening hours, a delivery promise or how to reach you.</p>"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Get the latest news"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>New arrivals, new sellers and offers, straight to your inbox.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_note",
+          "label": "Show the unsubscribe note",
+          "default": true
+        },
+        {
+          "type": "paragraph",
+          "content": "Sign ups are saved as customers with the tag \"newsletter\"."
+        }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Social media",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Leave empty for \"Follow us\"."
+        },
+        {
+          "type": "paragraph",
+          "content": "Add your links in Theme settings, Social media."
+        }
+      ]
+    },
+    {
+      "type": "sell",
+      "name": "Invitation to sell",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Invites visitors to open a shop on your site. Shows only when the Marketplace extension is on and seller applications are open."
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

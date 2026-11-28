@@ -1,0 +1,109 @@
+{%- comment -%}
+  Newsletter: a heading, a line of text and an email field. The form posts to the platform,
+  which comes back to this page with a flag in the address; assets/home-newsletter.js reads it
+  and shows the thank you message in this section only.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<div class="section section--newsletter scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width">
+    <home-newsletter class="newsletter-panel newsletter-panel--{{ s.layout }} scheme-{{ s.panel_scheme.id | default: 'scheme-2' }}" data-section-id="{{ section.id }}">
+      <span class="newsletter-panel__glow" aria-hidden="true"></span>
+      <div class="newsletter-panel__copy stack" style="--stack-gap: var(--space-3)">
+        <span class="newsletter-panel__icon" aria-hidden="true">{% render 'icon', name: 'mail', size: 'lg' %}</span>
+        {%- if s.heading != blank -%}<h2 class="newsletter-panel__heading">{{ s.heading | escape }}</h2>{%- endif -%}
+        {%- if s.text != blank -%}<div class="newsletter-panel__text rte">{{ s.text }}</div>{%- endif -%}
+      </div>
+      <div class="newsletter-panel__form">
+        {%- assign return_path = request.path | append: '?newsletter=' | append: section.id -%}
+        {%- assign form_id = 'Newsletter-' | append: section.id -%}
+        {%- form 'customer', id: form_id, class: 'newsletter-form', return_to: return_path -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="newsletter-form__trap" aria-hidden="true">
+            <label for="NewsletterWebsite-{{ section.id }}">{{ 'sections.newsletter.leave_empty' | t }}</label>
+            <input type="text" id="NewsletterWebsite-{{ section.id }}" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="newsletter-form__fields" data-newsletter-fields>
+            <div class="newsletter-form__row">
+              <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">{{ 'newsletter.email_label' | t }}</label>
+              <input class="field__input newsletter-form__input" type="email" id="NewsletterEmail-{{ section.id }}" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="{{ 'newsletter.email_label' | t }}">
+              <button type="submit" class="button button--primary newsletter-form__submit">{% if s.button_label != blank %}{{ s.button_label | escape }}{% else %}{{ 'newsletter.submit' | t }}{% endif %}</button>
+            </div>
+            {%- if s.note != blank -%}<p class="newsletter-form__note">{{ s.note | escape }}</p>{%- endif -%}
+          </div>
+          <p class="form-success newsletter-form__success" role="status" data-newsletter-success hidden>{% render 'icon', name: 'check', size: 'sm' %} {{ 'newsletter.success' | t }}</p>
+        {%- endform -%}
+      </div>
+    </home-newsletter>
+  </div>
+</div>
+<script type="module" src="{{ 'home-newsletter.js' | asset_url }}"></script>
+
+{% stylesheet %}
+.newsletter-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-6);
+  padding: clamp(28px, 6vw, 64px);
+  border-radius: calc(var(--radius) * 1.5);
+}
+.newsletter-panel__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(45% 80% at 100% 0%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
+    radial-gradient(35% 70% at 0% 100%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%);
+}
+.newsletter-panel--center { justify-items: center; text-align: center; }
+.newsletter-panel--center .newsletter-panel__copy { align-items: center; }
+.newsletter-panel--center .newsletter-panel__form { width: min(100%, 520px); }
+@media (min-width: 990px) {
+  .newsletter-panel--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-8); }
+}
+.newsletter-panel__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  margin-block-end: var(--space-2);
+}
+.newsletter-panel__heading { font-size: var(--text-3xl); letter-spacing: -0.03em; text-wrap: balance; max-width: 20ch; }
+.newsletter-panel__text { color: var(--color-muted); max-width: 46ch; }
+.newsletter-form__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.newsletter-form__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.newsletter-form__input { flex: 1 1 220px; min-width: 0; border-radius: var(--radius-btn); padding-inline: var(--space-5); background: var(--color-bg); }
+.newsletter-form__submit { flex: 0 0 auto; }
+@media (max-width: 479px) { .newsletter-form__submit { flex: 1 1 100%; } }
+.newsletter-form__note { margin-block-start: var(--space-3); font-size: var(--text-xs); color: var(--color-muted); }
+.newsletter-form__success { display: flex; align-items: center; gap: var(--space-2); }
+.newsletter-form__success[hidden] { display: none; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "class": "section-newsletter",
+  "settings": [
+    { "type": "paragraph", "content": "People who sign up are added to your subscribers." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "panel_scheme", "label": "Panel colour scheme", "default": "scheme-2" },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "default": "split",
+      "options": [ { "value": "split", "label": "Words beside the form" }, { "value": "center", "label": "Centred" } ]
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Hear about new arrivals first" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>New shops, fresh finds and the occasional offer. No more than one email a week.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
+    { "type": "text", "id": "note", "label": "Small print under the field", "default": "You can unsubscribe at any time." },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "presets": [ { "name": "Newsletter" } ]
+}
+{% endschema %}

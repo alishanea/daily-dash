@@ -1,0 +1,248 @@
+{%- comment -%}
+  Sign in page (templates/customers/login.json). Two panels share one card: the sign in form and
+  the "forgotten password" form. The second shows when the address ends in #recover (the link
+  and the platform's redirect after sending the email both use it), so it works without
+  JavaScript. Sign in buttons for other accounts come from shop.sign_in_with when the shop has
+  any switched on.
+{%- endcomment -%}
+<div class="section section--main-login scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width">
+    <div class="customer-auth">
+      <div class="customer-auth__card" data-customer-auth>
+        {%- comment -%} Forgotten password: first in the page so the sign in panel can be hidden after it {%- endcomment -%}
+        <div class="customer-auth__panel customer-auth__panel--recover" id="recover" tabindex="-1">
+          {%- form 'recover_customer_password', class: 'customer-auth__form' -%}
+            {%- if form.posted_successfully? -%}
+              <div class="customer-auth__success" role="status" data-recover-success>
+                <span class="customer-auth__success-icon">{% render 'icon', name: 'mail', size: 'lg' %}</span>
+                <h2 class="h3" tabindex="-1" data-panel-heading>{{ 'customer.recover.success_title' | t }}</h2>
+                <p class="customer-auth__intro">{{ 'customer.recover.success' | t }}</p>
+              </div>
+              <a class="button button--secondary button--block" href="{{ routes.account_login_url }}">{{ 'customer.recover.back' | t }}</a>
+            {%- else -%}
+              <header class="customer-auth__header">
+                <h2 class="h3" tabindex="-1" data-panel-heading>{{ 'customer.recover.title' | t }}</h2>
+                <p class="customer-auth__intro">{{ 'customer.recover.text' | t }}</p>
+              </header>
+              {%- assign errors_id = 'RecoverErrors-' | append: section.id -%}
+              {% render 'customer-form-errors', form: form, id: errors_id %}
+              <div class="field">
+                <label class="field__label" for="RecoverEmail-{{ section.id }}">{{ 'general.email' | t }}</label>
+                <input class="field__input" type="email" id="RecoverEmail-{{ section.id }}" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required
+                  {%- if form.errors %} aria-invalid="true" aria-describedby="{{ errors_id }}"{% endif %}>
+              </div>
+              <button type="submit" class="button button--primary button--block button--lg">{{ 'customer.recover.submit' | t }}</button>
+              <a class="link customer-auth__back" href="#login" data-show-panel="login">
+                {%- render 'icon', name: 'arrow-left', size: 'sm' -%}
+                <span>{{ 'customer.recover.back' | t }}</span>
+              </a>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+
+        {%- comment -%} Sign in {%- endcomment -%}
+        <div class="customer-auth__panel customer-auth__panel--login" id="login" tabindex="-1">
+          <header class="customer-auth__header">
+            <h1 class="h2" tabindex="-1" data-panel-heading>{{ 'customer.login.title' | t }}</h1>
+            <p class="customer-auth__intro">{{ 'customer.login.intro' | t }}</p>
+          </header>
+
+          {%- if shop.sign_in_with.size > 0 -%}
+            <div class="customer-auth__providers">
+              {%- for provider in shop.sign_in_with -%}
+                <a class="button button--secondary button--block" href="{{ provider.url }}">{{ 'customer.login.continue_with' | t: name: provider.name | escape }}</a>
+              {%- endfor -%}
+            </div>
+            <p class="customer-auth__divider">{{ 'customer.login.or_email' | t }}</p>
+          {%- endif -%}
+
+          {%- form 'customer_login', class: 'customer-auth__form' -%}
+            {%- assign errors_id = 'LoginErrors-' | append: section.id -%}
+            {% render 'customer-form-errors', form: form, id: errors_id %}
+            <div class="field">
+              <label class="field__label" for="LoginEmail-{{ section.id }}">{{ 'general.email' | t }}</label>
+              <input class="field__input" type="email" id="LoginEmail-{{ section.id }}" name="customer[email]" value="{{ form.email | escape }}" autocomplete="email" autocapitalize="off" spellcheck="false" required
+                {%- if form.errors %} aria-invalid="true" aria-describedby="{{ errors_id }}"{% endif %}>
+            </div>
+            <div class="field">
+              <div class="customer-auth__label-row">
+                <label class="field__label" for="LoginPassword-{{ section.id }}">{{ 'general.password' | t }}</label>
+                <a class="link" href="#recover" data-show-panel="recover">{{ 'customer.login.forgot' | t }}</a>
+              </div>
+              <div class="field__control">
+                <input class="field__input" type="password" id="LoginPassword-{{ section.id }}" name="customer[password]" autocomplete="current-password"
+                  {%- if section.settings.show_code_note %} aria-describedby="LoginPasswordHelp-{{ section.id }}"{% else %} required{% endif %}>
+                <button type="button" class="icon-button icon-button--sm" data-toggle-password aria-controls="LoginPassword-{{ section.id }}" aria-pressed="false" aria-label="{{ 'general.show_password' | t }}">
+                  {%- render 'icon', name: 'eye', size: 'sm' -%}
+                </button>
+              </div>
+              {%- if section.settings.show_code_note -%}
+                <p class="field__help" id="LoginPasswordHelp-{{ section.id }}">{{ 'customer.login.password_help' | t }}</p>
+              {%- endif -%}
+            </div>
+            <button type="submit" class="button button--primary button--block button--lg">{{ 'customer.login.submit' | t }}</button>
+          {%- endform -%}
+
+          {%- if routes.account_register_url != blank -%}
+            <p class="customer-auth__switch">
+              {{- 'customer.login.new_here' | t -}}
+              <a class="link" href="{{ routes.account_register_url }}">{{ 'customer.login.create_account' | t }}</a>
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- render 'customer-auth-aside' -%}
+    </div>
+  </div>
+</div>
+<script type="module" src="{{ 'customer.js' | asset_url }}"></script>
+{%- stylesheet -%}
+.section--main-login .customer-auth__panel { display: flex; flex-direction: column; gap: var(--space-5); }
+.section--main-login .customer-auth__panel:focus { outline: none; }
+.section--main-login [data-panel-heading]:focus { outline: none; }
+.section--main-login .customer-auth__panel--recover { display: none; }
+/* Without the script the address decides (#recover); once the script runs, its class decides. */
+.section--main-login .customer-auth__card:not(.is-login) .customer-auth__panel--recover:target,
+.section--main-login .customer-auth__card:not(.is-login) .customer-auth__panel--recover:has([data-recover-success]),
+.section--main-login .customer-auth__card.is-recover .customer-auth__panel--recover { display: flex; }
+.section--main-login .customer-auth__card:not(.is-login):has(.customer-auth__panel--recover:target) .customer-auth__panel--login,
+.section--main-login .customer-auth__card:not(.is-login):has([data-recover-success]) .customer-auth__panel--login,
+.section--main-login .customer-auth__card.is-recover .customer-auth__panel--login { display: none; }
+.section--main-login .customer-auth__back {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.section--main-login .customer-auth__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.section--main-login .customer-auth__success .h3 { margin: 0; }
+.section--main-login .customer-auth__success-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg));
+  color: var(--color-success);
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Sign in",
+  "tag": "section",
+  "class": "section-main-login",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_code_note",
+      "label": "Offer an emailed sign in code",
+      "info": "Tells shoppers they can leave the password empty and get a code by email. Turn this off if your shop only signs in with a password.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Side panel"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_aside",
+      "label": "Show the side panel",
+      "info": "Lists the reasons to have an account. Add or change them as blocks.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "aside_heading",
+      "label": "Panel heading",
+      "default": "Why sign in"
+    },
+    {
+      "type": "color_scheme",
+      "id": "aside_color_scheme",
+      "label": "Panel colour scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Reason",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "bag", "label": "Bag" },
+            { "value": "return", "label": "Return" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "store", "label": "Shop" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "sparkle", "label": "Sparkle" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Add a short title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Say in one sentence why this helps."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4
+}
+{% endschema %}

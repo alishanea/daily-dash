@@ -1,0 +1,736 @@
+{
+  "general": {
+    "close": "إغلاق",
+    "open": "فتح",
+    "loading": "جارٍ التحميل",
+    "view_all": "عرض الكل",
+    "read_more": "اقرأ المزيد",
+    "read_less": "عرض أقل",
+    "show_more": "عرض المزيد",
+    "show_less": "عرض أقل",
+    "previous": "السابق",
+    "next": "التالي",
+    "home": "الرئيسية",
+    "back": "رجوع",
+    "continue_shopping": "متابعة التسوق",
+    "cancel": "إلغاء",
+    "remove": "إزالة",
+    "optional": "اختياري",
+    "skip_to_content": "انتقل إلى المحتوى",
+    "new_window": "يفتح في نافذة جديدة",
+    "page": "الصفحة {{ page }}",
+    "share": "مشاركة",
+    "copy_link": "نسخ الرابط",
+    "link_copied": "تم نسخ الرابط",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "show_password": "إظهار كلمة المرور",
+    "hide_password": "إخفاء كلمة المرور",
+    "days": "أيام",
+    "hours": "ساعات",
+    "minutes": "دقائق",
+    "seconds": "ثوانٍ",
+    "expired": "انتهى هذا العرض"
+  },
+  "accessibility": {
+    "close_dialog": "إغلاق",
+    "close_menu": "إغلاق القائمة",
+    "cart_count": {
+      "one": "{{ count }} منتج في سلتك",
+      "other": "{{ count }} منتجات في سلتك"
+    },
+    "previous_slide": "السابق",
+    "next_slide": "التالي",
+    "slide": "الشريحة {{ index }} من {{ count }}",
+    "go_to_slide": "الانتقال إلى الشريحة {{ index }}",
+    "decrease_quantity": "تقليل الكمية لـ {{ title }}",
+    "increase_quantity": "زيادة الكمية لـ {{ title }}",
+    "quantity_for": "الكمية لـ {{ title }}",
+    "remove_item": "إزالة {{ title }}",
+    "breadcrumbs": "مسار التنقل",
+    "pagination": "الصفحات",
+    "page_number": "الصفحة {{ page }}",
+    "current_page": "الصفحة {{ page }}، الصفحة الحالية",
+    "zoom": "تكبير الصورة",
+    "social_link": "{{ name }} (يفتح في نافذة جديدة)",
+    "payment_methods": "طرق الدفع",
+    "loading": "جارٍ التحميل",
+    "notifications": "الإشعارات",
+    "slide_of": "الشريحة {{ index }} من {{ count }}"
+  },
+  "products": {
+    "sold_out": "نفدت الكمية",
+    "sale": "تخفيض",
+    "new": "جديد",
+    "save_amount": "وفّر {{ amount }}",
+    "save_percent": "وفّر {{ percent }}%",
+    "only_left": {
+      "one": "بقيت قطعة واحدة فقط",
+      "other": "بقي {{ count }} فقط"
+    },
+    "quick_add": "إضافة سريعة",
+    "quick_add_title": "أضف {{ title }} إلى السلة",
+    "choose_options": "اختر الخيارات",
+    "add_to_cart": "أضف إلى السلة",
+    "adding": "جارٍ الإضافة",
+    "added": "أُضيف إلى السلة",
+    "unavailable": "غير متوفر",
+    "from_price": "ابتداءً من {{ price }}",
+    "regular_price": "السعر الأصلي",
+    "sale_price": "سعر التخفيض",
+    "sold_by": "يبيعه",
+    "by_seller": "من {{ seller }}",
+    "rating_label": "التقييم {{ value }} من 5 بناءً على {{ count }} مراجعة",
+    "reviews_count": {
+      "one": "مراجعة واحدة",
+      "other": "{{ count }} مراجعات"
+    },
+    "no_products": "لا توجد منتجات هنا بعد",
+    "quantity": "الكمية"
+  },
+  "pagination": {
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "showing": "عرض {{ from }} إلى {{ to }} من {{ total }}"
+  },
+  "wishlist": {
+    "add": "أضف {{ title }} إلى المفضلة",
+    "remove": "أزل {{ title }} من المفضلة",
+    "added": "حُفظ في المفضلة",
+    "removed": "أُزيل من المفضلة",
+    "empty": "قائمة المفضلة فارغة",
+    "title": "المفضلة",
+    "intro": "المنتجات التي حفظتها بالقلب. تُحفظ القائمة على هذا الجهاز.",
+    "empty_text": "اضغط على القلب في أي منتج لتحتفظ به هنا لوقت لاحق.",
+    "count": {
+      "one": "منتج واحد محفوظ",
+      "other": "{{ count }} منتجات محفوظة"
+    }
+  },
+  "localization": {
+    "country": "الدولة أو المنطقة",
+    "language": "اللغة",
+    "update": "تحديث"
+  },
+  "filters": {
+    "filter": "تصفية",
+    "filters": "عوامل التصفية",
+    "sort_by": "ترتيب حسب",
+    "clear_all": "مسح الكل",
+    "clear": "مسح",
+    "apply": "تطبيق",
+    "show_results": "عرض النتائج",
+    "remove_filter": "إزالة عامل التصفية: {{ label }}",
+    "products_count": {
+      "one": "منتج واحد",
+      "other": "{{ count }} منتجات"
+    },
+    "price_from": "من",
+    "price_to": "إلى",
+    "price": "السعر",
+    "max_price": "أعلى سعر هو {{ price }}",
+    "reset": "إعادة ضبط عوامل التصفية",
+    "price_range": "{{ min }} إلى {{ max }}"
+  },
+  "cart": {
+    "title": "السلة",
+    "empty": "سلتك فارغة",
+    "subtotal": "المجموع الفرعي",
+    "checkout": "إتمام الشراء",
+    "view_cart": "عرض السلة",
+    "item_count": {
+      "one": "منتج واحد",
+      "other": "{{ count }} منتجات"
+    },
+    "added": "أُضيف إلى سلتك",
+    "error": "تعذّر تحديث سلتك. يُرجى المحاولة مرة أخرى.",
+    "free_delivery_remaining": "أضف {{ amount }} للحصول على توصيل مجاني",
+    "free_delivery_reached": "طلبك يحصل على توصيل مجاني",
+    "discount": "عرض ترويجي",
+    "note": "أضف ملاحظة إلى طلبك",
+    "taxes_note": "تُحسب الضرائب والتوصيل عند إتمام الشراء.",
+    "updated": "تم تحديث السلة",
+    "item_removed": "أُزيل المنتج من سلتك",
+    "page_title": "سلتك",
+    "empty_text": "تصفّح المتجر وأضف ما يعجبك.\nسيبقى هنا بانتظارك.",
+    "start_shopping": "ابدأ التسوق",
+    "browse_sellers": "تصفّح البائعين",
+    "suggestions": "قد يعجبك أيضًا",
+    "summary": "ملخص الطلب",
+    "total": "الإجمالي",
+    "discounts": "العروض الترويجية",
+    "you_save": "وفّرت {{ amount }}",
+    "taxes_included_note": "الضرائب مشمولة. يُحسب التوصيل عند إتمام الشراء.",
+    "secure_checkout": "دفع آمن",
+    "group_subtotal": "المجموع الفرعي من {{ seller }}",
+    "promo_add": "أضف رمز عرض ترويجي",
+    "promo_label": "رمز العرض الترويجي",
+    "promo_apply": "تطبيق",
+    "promo_remove": "إزالة رمز العرض الترويجي {{ code }}",
+    "promo_not_applied": "لا ينطبق على هذه السلة بعد",
+    "promo_invalid": "تعذّر استخدام {{ code }} مع هذه السلة.",
+    "promo_added": "أُضيف {{ code }}",
+    "promo_removed": "أُزيل رمز العرض الترويجي",
+    "promo_already": "{{ code }} موجود في سلتك بالفعل.",
+    "note_label": "ملاحظة لطلبك",
+    "note_help": "رغبات التوصيل أو رسالة هدية أو أي شيء يجب أن نعرفه.",
+    "note_saved": "حُفظت الملاحظة",
+    "lines_label": "المنتجات في سلتك",
+    "login_prompt": "لديك حساب؟ سجّل الدخول لإتمام الشراء بسرعة أكبر."
+  },
+  "search": {
+    "placeholder": "ابحث عن المنتجات والبائعين والمزيد",
+    "submit": "بحث",
+    "clear": "مسح البحث",
+    "no_results": "لا توجد نتائج لـ «{{ terms }}»",
+    "view_all": "عرض كل نتائج «{{ terms }}»",
+    "products": "المنتجات",
+    "collections": "المجموعات",
+    "pages": "الصفحات",
+    "sellers": "البائعون",
+    "suggestions": "اقتراحات",
+    "title": "بحث",
+    "predictive_label": "اقتراحات البحث",
+    "predictive_products": "المنتجات",
+    "predictive_sellers": "البائعون",
+    "predictive_collections": "المجموعات",
+    "predictive_pages": "الصفحات",
+    "predictive_suggestions": "اقتراحات",
+    "predictive_view_all": "عرض كل نتائج «{{ terms }}»",
+    "predictive_no_results": "لم نجد شيئًا لـ «{{ terms }}». جرّب كلمة أخرى أو تحقّق من الإملاء.",
+    "predictive_from_seller": "من {{ seller }}",
+    "predictive_seller_products": {
+      "one": "منتج واحد",
+      "other": "{{ count }} منتجات"
+    },
+    "predictive_sold_out": "نفدت الكمية",
+    "input_label": "ابحث في المتجر",
+    "results_for": "نتائج «{{ terms }}»",
+    "results_count": {
+      "one": "نتيجة واحدة",
+      "other": "{{ count }} نتائج"
+    },
+    "showing_results_for": "عرض نتائج «{{ corrected }}».",
+    "no_matches_for": "لا يوجد تطابق تام مع «{{ terms }}».",
+    "pages_and_articles": "الصفحات والمقالات",
+    "type_page": "صفحة",
+    "type_article": "مقالة",
+    "type_guide": "دليل",
+    "sellers_matching": {
+      "one": "بائع واحد يطابق بحثك",
+      "other": "{{ count }} بائعين يطابقون بحثك"
+    },
+    "no_terms_title": "عمّ تبحث؟",
+    "no_terms_text": "ابحث عن منتج أو بائع أو أي شيء آخر في المتجر.",
+    "popular": "مجموعات رائجة",
+    "no_results_text": "تحقّق من الإملاء، أو جرّب كلمة أعمّ، أو ابدأ من إحدى المجموعات أدناه.",
+    "you_might_like": "قد يعجبك أيضًا",
+    "browse_collections": "تصفّح المجموعات",
+    "no_results_title": "لم نعثر على نتيجة مطابقة"
+  },
+  "seller": {
+    "products_count": {
+      "one": "منتج واحد",
+      "other": "{{ count }} منتجات"
+    },
+    "rating": "{{ value }} من {{ count }} مراجعة",
+    "joined": "يبيع منذ {{ date }}",
+    "visit": "زيارة {{ name }}",
+    "logo_alt": "شعار {{ name }}",
+    "about_title": "نبذة عن {{ name }}",
+    "all_products": "كل المنتجات",
+    "since": "منذ {{ date }}",
+    "no_products_title": "لا شيء معروض للبيع بعد",
+    "no_products_text": "لم يعرض {{ name }} أي منتج بعد. عُد قريبًا، أو اطّلع على ما لدى البائعين الآخرين.",
+    "no_match_title": "لا شيء يطابق عوامل التصفية هذه",
+    "no_match_text": "جرّب إزالة عامل تصفية أو اثنين لترى المزيد من هذا البائع.",
+    "browse_sellers": "تصفّح كل البائعين"
+  },
+  "sellers": {
+    "title": "البائعون",
+    "view_all": "كل البائعين",
+    "intro": "تعرّف على المتاجر التي تبيع هنا واطّلع على كل ما يقدّمه كل منها.",
+    "count": {
+      "one": "بائع واحد",
+      "other": "{{ count }} بائعين"
+    },
+    "search_label": "البحث عن البائعين",
+    "search_placeholder": "ابحث عن البائعين بالاسم",
+    "search_submit": "بحث",
+    "clear_search": "مسح البحث",
+    "sort_label": "ترتيب",
+    "sort_name": "الاسم أبجديًا",
+    "sort_products": "الأكثر منتجات",
+    "sort_rating": "الأعلى تقييمًا",
+    "results_for": {
+      "one": "بائع واحد لـ «{{ terms }}»",
+      "other": "{{ count }} بائعين لـ «{{ terms }}»"
+    },
+    "no_match_title": "لا يوجد بائعون يطابقون «{{ terms }}»",
+    "no_match_text": "تحقّق من الإملاء، أو جرّب جزءًا أقصر من الاسم.",
+    "empty_title": "لا يوجد بائعون بعد",
+    "empty_text": "ستظهر المتاجر هنا بمجرد أن تبدأ البيع.",
+    "invite_eyebrow": "بِع معنا",
+    "invite_title": "لديك ما تبيعه؟",
+    "invite_text": "افتح متجرك الخاص هنا وصِل إلى متسوقين يبحثون بالفعل عن منتجات مثل منتجاتك.",
+    "invite_button": "قدّم طلب البيع",
+    "invite_learn": "كيف يعمل"
+  },
+  "marketplace": {
+    "sell_with_us": "بِع معنا",
+    "sell": {
+      "eyebrow": "بِع معنا",
+      "hero_text": "افتح متجرك الخاص في سوقنا وصِل إلى متسوقين يبحثون عمّا تصنعه.",
+      "apply": "قدّم طلب البيع",
+      "apply_note": "التقديم مجاني ويستغرق بضع دقائق.",
+      "closed_title": "التقديم مغلق حاليًا",
+      "closed_text": "لا نستقبل بائعين جددًا في الوقت الحالي. يُرجى العودة قريبًا.",
+      "browse_sellers": "تعرّف على بائعينا",
+      "sellers_count": {
+        "one": "انضم إلى بائع واحد يبيع هنا بالفعل",
+        "other": "انضم إلى {{ count }} بائعين يبيعون هنا بالفعل"
+      },
+      "benefits_title": "لماذا تبيع هنا",
+      "steps_title": "كيف يعمل",
+      "step_label": "الخطوة {{ number }}",
+      "fees_title": "الرسوم والمدفوعات",
+      "faq_title": "أسئلة يطرحها البائعون",
+      "cta_title": "مستعد للبدء؟",
+      "cta_text": "أخبرنا عن متجرك وما تبيعه. سنردّ عليك عبر البريد الإلكتروني."
+    }
+  },
+  "errors": {
+    "generic": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+    "network": "تعذّر الوصول إلى المتجر. تحقّق من اتصالك وحاول مرة أخرى.",
+    "sold_out": "نفدت كمية هذا المنتج.",
+    "quantity_limit": "يمكنك إضافة {{ count }} قطع كحد أقصى من هذا المنتج.",
+    "not_found": "الصفحة غير موجودة",
+    "code": "خطأ 404",
+    "not_found_text": "ربما يكون الرابط قديمًا، أو نُقلت الصفحة. جرّب البحث، أو ابدأ من أحد هذه الأماكن.",
+    "go_home": "الانتقال إلى الصفحة الرئيسية",
+    "browse_collections": "تصفّح المجموعات",
+    "meet_sellers": "تعرّف على بائعينا",
+    "all_products": "تسوّق كل المنتجات",
+    "products_title": "قد تعجبك هذه",
+    "places_label": "أماكن للبدء"
+  },
+  "password": {
+    "title": "نفتح قريبًا",
+    "enter": "الدخول بكلمة المرور",
+    "password_label": "كلمة المرور",
+    "submit": "دخول",
+    "wrong_password": "كلمة المرور غير صحيحة. يُرجى المحاولة مرة أخرى.",
+    "newsletter_title": "كن أول من يعلم",
+    "newsletter_text": "اترك بريدك الإلكتروني وسنخبرك عند الافتتاح.",
+    "powered": "سيفتح هذا المتجر قريبًا.",
+    "have_password": "لديك كلمة مرور؟",
+    "dialog_title": "ادخل إلى المتجر",
+    "dialog_text": "أدخل كلمة المرور التي حصلت عليها لتلقي نظرة في الداخل.",
+    "newsletter_success": "شكرًا لك. سنخبرك فور الافتتاح.",
+    "email_placeholder": "بريدك الإلكتروني"
+  },
+  "newsletter": {
+    "email_label": "البريد الإلكتروني",
+    "submit": "اشترك",
+    "success": "شكرًا لاشتراكك.",
+    "placeholder": "بريدك الإلكتروني",
+    "invalid_email": "يُرجى إدخال بريد إلكتروني صحيح.",
+    "success_title": "أنت في القائمة",
+    "privacy_note": "يمكنك إلغاء الاشتراك في أي وقت.",
+    "leave_empty": "اترك هذا الحقل فارغًا"
+  },
+  "footer": {
+    "social": "تابعنا",
+    "copyright": "© {{ year }} {{ shop }}",
+    "policies": "السياسات",
+    "follow_us": "تابعنا",
+    "sell_title": "بِع معنا",
+    "sell_text": "افتح متجرك الخاص هنا وصِل إلى عملاء جدد.",
+    "sell_link": "ابدأ البيع",
+    "language_and_region": "اللغة والمنطقة",
+    "social_empty": "أضف روابط وسائل التواصل الاجتماعي في إعدادات القالب لتظهر هنا."
+  },
+  "sections": {
+    "hero": {
+      "label": "مميز",
+      "empty": "أضف شريحة لتظهر هنا العناوين والنصوص والأزرار."
+    },
+    "collection_list": {
+      "view_all": "كل الفئات",
+      "placeholder": "اسم المجموعة",
+      "products_count": {
+        "one": "منتج واحد",
+        "other": "{{ count }} منتجات"
+      }
+    },
+    "featured_collection": {
+      "placeholder_title": "اسم المنتج",
+      "view_collection": "تسوّق كل {{ title }}"
+    },
+    "featured_sellers": {
+      "empty": "يظهر البائعون هنا بعد الموافقة عليهم وعرض منتجاتهم."
+    },
+    "sell_with_us": {
+      "sellers_count": {
+        "one": "بائع واحد يبيع هنا بالفعل",
+        "other": "{{ count }} بائعين يبيعون هنا بالفعل"
+      }
+    },
+    "testimonials": {
+      "label": "آراء العملاء"
+    },
+    "newsletter": {
+      "leave_empty": "اترك هذا الحقل فارغًا"
+    },
+    "countdown_banner": {
+      "time_left": "الوقت المتبقي",
+      "ended_editor": "انقضى تاريخ الانتهاء هذا، لذا لم يعد المتسوقون يرون هذا الشريط. حدّد تاريخًا جديدًا لإظهاره مرة أخرى.",
+      "empty": "أضف تاريخ انتهاء لبدء العدّ التنازلي. يرى المتسوقون الشريط بمجرد تحديد تاريخ."
+    },
+    "logo_list": {
+      "logo": "الشعار {{ index }}"
+    },
+    "video": {
+      "default_title": "فيديو",
+      "play": "تشغيل الفيديو: {{ title }}",
+      "watch": "شاهد الفيديو: {{ title }}",
+      "empty": "أضف رابطًا من YouTube أو Vimeo لعرض فيديو هنا."
+    }
+  },
+  "collection": {
+    "all_collections": "المجموعات",
+    "products_count": {
+      "one": "منتج واحد",
+      "other": "{{ count }} منتجات"
+    },
+    "collections_count": {
+      "one": "مجموعة واحدة",
+      "other": "{{ count }} مجموعات"
+    },
+    "empty_title": "لا شيء هنا بعد",
+    "empty_text": "منتجات جديدة في الطريق. ألقِ نظرة على بقية المتجر في هذه الأثناء.",
+    "empty_button": "تصفّح كل المنتجات",
+    "filtered_empty_title": "لا توجد نتائج مطابقة",
+    "filtered_empty_text": "لا شيء يطابق عوامل التصفية هذه. جرّب إزالة أحدها، أو امسحها كلها لترى كل شيء.",
+    "clear_filters": "مسح عوامل التصفية",
+    "list_empty_title": "لا توجد مجموعات بعد",
+    "list_empty_text": "ستظهر المجموعات هنا بمجرد إضافتها."
+  },
+  "header": {
+    "announcements": "الإعلانات",
+    "dismiss_announcement": "إخفاء الإعلانات",
+    "previous_announcement": "الإعلان السابق",
+    "next_announcement": "الإعلان التالي",
+    "main_menu": "القائمة الرئيسية",
+    "menu": "القائمة",
+    "open_menu": "فتح القائمة",
+    "your_account": "حسابك",
+    "log_in": "تسجيل الدخول",
+    "create_account": "إنشاء حساب",
+    "wishlist": "المفضلة",
+    "cart": "السلة",
+    "sellers": "البائعون",
+    "browse_sellers": "تصفّح كل البائعين",
+    "sellers_count": {
+      "one": "بائع واحد",
+      "other": "{{ count }} بائعين"
+    },
+    "sell_with_us": "بِع معنا",
+    "sell_with_us_text": "افتح متجرك الخاص هنا وصِل إلى عملاء جدد.",
+    "search_label": "ابحث في المتجر"
+  },
+  "page": {
+    "empty": "لا تحتوي هذه الصفحة على أي محتوى بعد. أضف بعضه في محرّر الصفحة."
+  },
+  "contact": {
+    "form_title": "أرسل لنا رسالة",
+    "form_text": "املأ النموذج وسنردّ عليك عبر البريد الإلكتروني.",
+    "details_title": "طرق أخرى للتواصل معنا",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "message": "الرسالة",
+    "message_placeholder": "كيف يمكننا مساعدتك؟",
+    "send": "إرسال الرسالة",
+    "required_note": "الحقول المميزة بعلامة * مطلوبة.",
+    "privacy_note": "نستخدم بياناتك فقط للرد على رسالتك.",
+    "success_title": "شكرًا على رسالتك",
+    "success_text": "سنردّ عليك في أقرب وقت ممكن.",
+    "send_another": "إرسال رسالة أخرى",
+    "error": "يُرجى التحقّق من الحقول المميزة أدناه.",
+    "leave_empty": "اترك هذا الحقل فارغًا"
+  },
+  "blog": {
+    "all": "كل المقالات",
+    "filter_label": "المواضيع",
+    "tagged": "مقالات عن {{ tag }}",
+    "by_author": "بقلم {{ author }}",
+    "no_articles": "لا توجد مقالات بعد",
+    "no_articles_text": "ستظهر المقالات الجديدة هنا فور نشرها.",
+    "no_tagged": "لا توجد مقالات عن هذا الموضوع بعد.",
+    "see_all": "عرض كل المقالات",
+    "reading_time": {
+      "one": "قراءة في دقيقة واحدة",
+      "other": "قراءة في {{ count }} دقائق"
+    },
+    "back_to_blog": "العودة إلى {{ blog }}",
+    "tags_label": "المواضيع",
+    "share_title": "شارك هذه المقالة",
+    "related_title": "المزيد للقراءة",
+    "comments_title": {
+      "zero": "التعليقات",
+      "one": "تعليق واحد",
+      "other": "{{ count }} تعليقات"
+    },
+    "comments_none": "لا توجد تعليقات بعد. كن أول من يشارك رأيه.",
+    "comment_form_title": "اترك تعليقًا",
+    "comment_name": "الاسم",
+    "comment_email": "البريد الإلكتروني",
+    "comment_body": "التعليق",
+    "comment_submit": "نشر التعليق",
+    "comment_moderated": "تُراجع التعليقات قبل ظهورها.",
+    "comment_email_note": "لن يظهر بريدك الإلكتروني أبدًا.",
+    "comment_pending": "شكرًا لك. سيظهر تعليقك بعد مراجعته.",
+    "comment_published": "شكرًا لك. تعليقك منشور الآن.",
+    "comment_error": "تعذّر نشر تعليقك. يُرجى مراجعته والمحاولة مرة أخرى."
+  },
+  "customer": {
+    "errors_title": "يُرجى التحقّق مما يلي",
+    "optional": "(اختياري)",
+    "secure_note": "تبقى بياناتك خاصة ولا تُشارك أبدًا مع البائعين.",
+    "nav": {
+      "label": "حسابك",
+      "orders": "الطلبات",
+      "addresses": "العناوين",
+      "sign_out": "تسجيل الخروج"
+    },
+    "login": {
+      "title": "تسجيل الدخول",
+      "intro": "مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وإتمام الشراء بسرعة أكبر.",
+      "password_help": "ليست لديك كلمة مرور؟ اتركها فارغة وسنرسل إليك رمز دخول عبر البريد الإلكتروني.",
+      "submit": "تسجيل الدخول",
+      "forgot": "نسيت كلمة المرور؟",
+      "new_here": "جديد هنا؟",
+      "create_account": "أنشئ حسابًا",
+      "continue_with": "المتابعة باستخدام {{ name }}",
+      "or_email": "أو استخدم بريدك الإلكتروني"
+    },
+    "recover": {
+      "title": "إعادة تعيين كلمة المرور",
+      "text": "أدخل البريد الإلكتروني الذي سجّلت به وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.",
+      "submit": "إرسال رابط إعادة التعيين",
+      "back": "العودة إلى تسجيل الدخول",
+      "success_title": "تحقّق من بريدك الوارد",
+      "success": "إذا كان لهذا البريد حساب لدينا، فرابط إعادة تعيين كلمة المرور في طريقه إليك. قد يستغرق وصوله دقيقة."
+    },
+    "register": {
+      "title": "إنشاء حساب",
+      "intro": "يستغرق الأمر دقيقة. تابع طلباتك واحفظ عناوينك وأتمم الشراء بسرعة أكبر.",
+      "first_name": "الاسم الأول",
+      "last_name": "اسم العائلة",
+      "password_help": "استخدم 10 أحرف على الأقل.",
+      "accepts_marketing": "أرسلوا إليّ الأخبار والمنتجات الجديدة والعروض عبر البريد الإلكتروني",
+      "submit": "إنشاء حساب",
+      "confirm_note": "سنرسل إليك رمزًا عبر البريد الإلكتروني لتأكيد عنوانك.",
+      "have_account": "لديك حساب بالفعل؟",
+      "sign_in": "تسجيل الدخول"
+    },
+    "reset": {
+      "title": "اختر كلمة مرور جديدة",
+      "text": "أدخل كلمة مرور جديدة لحسابك. سيتم تسجيل دخولك مباشرة بعد ذلك.",
+      "password": "كلمة المرور الجديدة",
+      "password_confirmation": "تأكيد كلمة المرور الجديدة",
+      "submit": "حفظ كلمة المرور"
+    },
+    "activate": {
+      "title": "تفعيل حسابك",
+      "text": "اختر كلمة مرور لإكمال إعداد حسابك.",
+      "submit": "تفعيل الحساب",
+      "decline": "لا، شكرًا"
+    },
+    "account": {
+      "title": "حسابي",
+      "greeting": "مرحبًا، {{ name }}",
+      "greeting_fallback": "مرحبًا بعودتك",
+      "intro": "تابع طلباتك، وحدّث عناوينك، وأعد الطلب بلمسة واحدة.",
+      "orders_title": "طلباتك",
+      "orders_count": {
+        "one": "طلب واحد",
+        "other": "{{ count }} طلبات"
+      },
+      "no_orders_title": "لا توجد طلبات بعد",
+      "no_orders_text": "عندما تطلب شيئًا، سيظهر هنا لتتابعه حتى يصل إلى بابك.",
+      "start_shopping": "ابدأ التسوق",
+      "details_title": "بياناتك",
+      "default_address": "العنوان الافتراضي",
+      "no_address": "لم تحفظ أي عنوان بعد.",
+      "manage_addresses": "إدارة العناوين",
+      "addresses_count": {
+        "one": "عنوان واحد محفوظ",
+        "other": "{{ count }} عناوين محفوظة"
+      },
+      "profile_link": "الملف الشخصي والخصوصية"
+    },
+    "orders": {
+      "caption": "طلباتك، الأحدث أولًا",
+      "order": "الطلب",
+      "date": "التاريخ",
+      "payment": "الدفع",
+      "delivery": "التوصيل",
+      "total": "الإجمالي",
+      "view": "عرض",
+      "view_order": "عرض الطلب {{ name }}"
+    },
+    "order": {
+      "title": "الطلب {{ name }}",
+      "placed_on": "تم الطلب في {{ date }}",
+      "back": "العودة إلى حسابك",
+      "cancelled": "أُلغي",
+      "cancelled_on": "أُلغي هذا الطلب في {{ date }}.",
+      "items_title": "المنتجات",
+      "items_count": {
+        "one": "منتج واحد",
+        "other": "{{ count }} منتجات"
+      },
+      "quantity": "الكمية: {{ quantity }}",
+      "each": "{{ price }} للقطعة",
+      "shipped": "تم الشحن",
+      "partially_shipped": "شُحن جزئيًا",
+      "track": "تتبّع الشحنة",
+      "tracking_number": "رقم التتبّع {{ number }}",
+      "tracking_title": "التتبّع",
+      "summary_title": "الملخص",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "shipping": "التوصيل",
+      "tax": "الضريبة",
+      "tax_included": "الضريبة مشمولة",
+      "total": "الإجمالي",
+      "refunded": "المبلغ المسترد",
+      "net_total": "الإجمالي بعد الاسترداد",
+      "payment_status": "الدفع",
+      "delivery_status": "التوصيل",
+      "shipping_address": "عنوان التوصيل",
+      "billing_address": "عنوان الفوترة",
+      "no_shipping": "لا يوجد عنوان توصيل لهذا الطلب.",
+      "note_title": "ملاحظتك",
+      "order_again": "اطلب مرة أخرى",
+      "order_again_help": "يعيد هذه المنتجات إلى سلتك.",
+      "status_page": "صفحة حالة الطلب",
+      "status_label": "حالة الطلب"
+    },
+    "addresses": {
+      "title": "العناوين",
+      "intro": "احفظ الأماكن التي ترسل إليها طلباتك. يُملأ عنوانك الافتراضي تلقائيًا عند إتمام الشراء.",
+      "add": "إضافة عنوان جديد",
+      "add_title": "عنوان جديد",
+      "edit": "تعديل",
+      "edit_title": "تعديل العنوان",
+      "edit_label": "تعديل عنوان {{ name }}",
+      "delete": "حذف",
+      "delete_label": "حذف عنوان {{ name }}",
+      "delete_confirm": "هل تريد حذف هذا العنوان؟ لا يمكن التراجع عن ذلك.",
+      "default": "افتراضي",
+      "set_default": "تعيين كافتراضي",
+      "set_default_label": "اجعل عنوان {{ name }} عنوانك الافتراضي",
+      "save": "حفظ العنوان",
+      "empty_title": "لا توجد عناوين محفوظة",
+      "empty_text": "أضف عنوانًا وسيكون جاهزًا لك عند إتمام الشراء.",
+      "first_name": "الاسم الأول",
+      "last_name": "اسم العائلة",
+      "company": "الشركة",
+      "address1": "العنوان",
+      "address2": "الشقة أو الجناح أو المبنى",
+      "city": "المدينة",
+      "country": "الدولة",
+      "province": "المنطقة",
+      "zip": "الرمز البريدي",
+      "phone": "الهاتف",
+      "make_default": "استخدامه كعنواني الافتراضي",
+      "province_choose": "اختر المنطقة"
+    }
+  },
+  "product": {
+    "buy_now": "اشترِ الآن",
+    "description": "الوصف",
+    "free_delivery_over": "توصيل مجاني للطلبات التي تتجاوز {{ amount }}",
+    "in_stock": "متوفر وجاهز للإرسال",
+    "media_label": "صور {{ title }}",
+    "thumbnails_label": "اختر صورة",
+    "show_media": "عرض الصورة {{ index }} من {{ count }}",
+    "zoom_title": "صور {{ title }} بملء الشاشة",
+    "more_from_seller": "المزيد من {{ name }}",
+    "visit_shop": "زيارة المتجر",
+    "rating_none": "لا توجد مراجعات بعد",
+    "sold_by_site": "يبيعه {{ shop }}",
+    "sticky_label": "شراء سريع",
+    "tax_note": "الضرائب مشمولة. يُحسب التوصيل عند إتمام الشراء.",
+    "seller": {
+      "label": "عن البائع",
+      "rating": {
+        "one": "{{ value }} من مراجعة واحدة",
+        "other": "{{ value }} من {{ count }} مراجعة"
+      }
+    },
+    "waitlist": {
+      "title": "أعلمني عند توفّره",
+      "text": "اترك بريدك الإلكتروني وسنراسلك عندما يتوفّر هذا المنتج مجددًا.",
+      "email_placeholder": "بريدك الإلكتروني",
+      "submit": "أعلمني",
+      "success": "شكرًا لك. سنراسلك عندما يعود المنتج إلى المخزون.",
+      "invalid_email": "يُرجى إدخال بريد إلكتروني صحيح.",
+      "too_many": "محاولات كثيرة جدًا. يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
+      "leave_empty": "اترك هذا الحقل فارغًا"
+    }
+  },
+  "reviews": {
+    "title": "مراجعات العملاء",
+    "based_on": {
+      "one": "بناءً على مراجعة واحدة",
+      "other": "بناءً على {{ count }} مراجعة"
+    },
+    "stars": {
+      "one": "نجمة واحدة",
+      "other": "{{ count }} نجوم"
+    },
+    "bar_label": "{{ stars }} نجوم: {{ count }} مراجعة، {{ percent }}%. اعرض هذه فقط.",
+    "count": {
+      "one": "مراجعة واحدة",
+      "other": "{{ count }} مراجعات"
+    },
+    "filtered": {
+      "one": "عرض مراجعة واحدة بـ {{ stars }} نجوم",
+      "other": "عرض {{ count }} مراجعات بـ {{ stars }} نجوم"
+    },
+    "show_all": "عرض كل المراجعات",
+    "no_match": "لا توجد مراجعات لعرضها هنا.",
+    "load_error": "تعذّر تحميل المراجعات الآن. يُرجى تحديث الصفحة للمحاولة مرة أخرى.",
+    "rated": "التقييم {{ value }} من {{ max }}",
+    "verified": "مشترٍ موثّق",
+    "reply_from": "ردّ من {{ name }}",
+    "pages": "صفحات المراجعات",
+    "empty_title": "لا توجد مراجعات بعد",
+    "empty_text": "اشتريت هذا المنتج؟ أخبر المتسوقين الآخرين برأيك.",
+    "write": "اكتب مراجعة",
+    "write_note": "تُراجع التقييمات قبل ظهورها.",
+    "form": {
+      "title": "اكتب مراجعة",
+      "rating": "تقييمك",
+      "headline": "العنوان",
+      "body": "مراجعتك",
+      "body_placeholder": "ما الذي أعجبك أو لم يعجبك؟ كيف تستخدمه؟",
+      "name": "اسمك",
+      "email_help": "يُستخدم لمطابقة طلبك. لا يظهر أبدًا.",
+      "submit": "إرسال المراجعة",
+      "thanks": "شكرًا لك",
+      "published": "مراجعتك منشورة الآن على الصفحة.",
+      "pending": "ستظهر مراجعتك بعد مراجعتها.",
+      "sent": "شكرًا، أُرسلت مراجعتك. ستظهر بعد مراجعتها.",
+      "not_sent": "تعذّر إرسال مراجعتك. يُرجى المحاولة مرة أخرى.",
+      "error_check": "يُرجى مراجعة تقييمك والمحاولة مرة أخرى. بعض المتاجر لا تقبل المراجعات إلا ممن اشتروا المنتج.",
+      "too_many": "أُرسلت مراجعات كثيرة جدًا من هنا. يُرجى المحاولة لاحقًا.",
+      "choose_rating": "يُرجى اختيار عدد النجوم.",
+      "fill_required": "يُرجى كتابة مراجعتك واسمك وبريدك الإلكتروني."
+    }
+  }
+}

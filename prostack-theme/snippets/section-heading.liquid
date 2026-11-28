@@ -1,0 +1,35 @@
+{%- comment -%}
+  A section's heading: optional small label above, the title, an optional line below and an
+  optional "View all" link at the end.
+  Parameters:
+  - title (string, required): already escaped or from a text setting
+  - subtitle (string, optional)
+  - eyebrow (string, optional): small label above the title
+  - link_label (string, optional): defaults to "View all" when link_url is given
+  - link_url (string, optional)
+  - align (string, optional): 'center'; default start
+  - heading_tag (string, optional): 'h2' (default) or 'h1'
+  Usage: {% render 'section-heading', title: section.settings.heading, link_url: section.settings.url %}
+{%- endcomment -%}
+{%- if title != blank or eyebrow != blank or subtitle != blank -%}
+  {%- assign heading_level = heading_tag | default: 'h2' -%}
+  <div class="section-heading{% if align == 'center' %} section-heading--center{% endif %}">
+    <div class="section-heading__text">
+      {%- if eyebrow != blank -%}
+        <p class="section-heading__eyebrow eyebrow">{{ eyebrow }}</p>
+      {%- endif -%}
+      {%- if title != blank -%}
+        <{{ heading_level }} class="section-heading__title">{{ title }}</{{ heading_level }}>
+      {%- endif -%}
+      {%- if subtitle != blank -%}
+        <p class="section-heading__subtitle">{{ subtitle }}</p>
+      {%- endif -%}
+    </div>
+    {%- if link_url != blank -%}
+      <a class="section-heading__link link" href="{{ link_url }}">
+        {%- if link_label != blank -%}{{ link_label }}{%- else -%}{{ 'general.view_all' | t }}{%- endif -%}
+        {%- render 'icon', name: 'arrow-right', size: 'sm' -%}
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

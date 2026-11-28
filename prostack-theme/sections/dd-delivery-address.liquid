@@ -1,0 +1,258 @@
+{%- comment -%}
+  DailyDash checkout step 1: choose where to deliver (Blinkit-style).
+  Logged out: ask to log in or sign up. Logged in: pick a saved address or add one by
+  pinning it on a map. New addresses are saved to the customer's account and become the
+  default, so checkout opens with it filled in. The pin is kept in the address as a map link.
+{%- endcomment -%}
+<div class="dda" id="dda">
+  <div class="dda__wrap">
+    {%- if request.path contains 'delivery-address' -%}<p class="dda__ok" data-dda-ok hidden>&#10003; Address saved. Select it and tap Deliver here.</p>{%- endif -%}
+    <a class="dda__back" href="{{ routes.cart_url }}">&#8592; Back to cart</a>
+    <h1 class="dda__title">Select delivery address</h1>
+    <p class="dda__cart">{{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %} &middot; {{ cart.total_price | money }}</p>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="dda__card dda__empty"><p>Your cart is empty.</p><a class="dda__btn" href="{{ routes.root_url }}">Start shopping</a></div>
+    {%- elsif customer == nil -%}
+      <div class="dda__card dda__login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <h2>Log in or sign up to continue</h2>
+        <p>Save your addresses once and check out faster every time.</p>
+        <a class="dda__btn" href="{{ routes.account_login_url }}?return_to=%2Fpages%2Fdelivery-address" data-dd-after-login>Log in</a>
+        <a class="dda__btn dda__btn--ghost" href="{{ routes.account_register_url }}?return_to=%2Fpages%2Fdelivery-address" data-dd-after-login>Create an account</a>
+      </div>
+    {%- else -%}
+      <button type="button" class="dda__add" data-dda-open>
+        <span class="dda__plus">+</span><span><strong>Add a new address</strong><small>Pin your location on the map</small></span>
+      </button>
+
+      <p class="dda__label" data-dda-label hidden>Saved addresses</p>
+      <form class="dda__list" data-dda-list></form>
+      <p class="dda__loading" data-dda-loading>Loading your saved addresses…</p>
+      <div class="dda__card dda__none" data-dda-none hidden><p>No saved addresses yet. Add one to continue.</p></div>
+      <div class="dda__cta" data-dda-cta hidden><button type="button" class="dda__btn dda__btn--wide" data-dda-deliver>Deliver here &#8594;</button></div>
+
+      <div class="dda__sheet" data-dda-sheet hidden>
+        <div class="dda__sheet-inner">
+          <div class="dda__sheet-head"><h2>Add delivery address</h2><button type="button" class="dda__x" data-dda-close aria-label="Close">&#10005;</button></div>
+          <div class="dda__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search for area, street or landmark" autocomplete="off" data-dda-q aria-label="Search location"></div>
+          <ul class="dda__results" data-dda-results hidden></ul>
+          <div class="dda__map-wrap">
+            <div class="dda__map" id="dda-map"></div>
+            <div class="dda__pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></div>
+            <button type="button" class="dda__locate" data-dda-locate>&#9678; Use my current location</button>
+          </div>
+          <p class="dda__found" data-dda-found>Move the map to place the pin on your door.</p>
+          {%- form 'customer_address', customer.new_address, id: 'DdaForm', class: 'dda__form' -%}
+            <input type="hidden" name="address[country_code]" value="IN">
+            <input type="hidden" name="address[default]" value="1">
+            <input type="hidden" name="address[address2]" data-f="address2">
+            <div class="dda__tags" role="radiogroup" aria-label="Save as">
+              <label><input type="radio" name="address[company]" value="Home" checked><span>Home</span></label>
+              <label><input type="radio" name="address[company]" value="Work"><span>Work</span></label>
+              <label><input type="radio" name="address[company]" value="Other"><span>Other</span></label>
+            </div>
+            <label class="dda__f"><span>House / flat / building *</span><input name="address[address1]" data-f="address1" required autocomplete="address-line1"></label>
+            <label class="dda__f"><span>Area, street and landmark *</span><input data-f="area" required placeholder="e.g. Near bus stand"></label>
+            <div class="dda__row">
+              <label class="dda__f"><span>City *</span><input name="address[city]" data-f="city" required autocomplete="address-level2"></label>
+              <label class="dda__f"><span>PIN code *</span><input name="address[zip]" data-f="zip" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code"></label>
+            </div>
+            <label class="dda__f"><span>State *</span><input name="address[province]" data-f="province" required value="Kerala" autocomplete="address-level1"></label>
+            <div class="dda__row">
+              <label class="dda__f"><span>Your name *</span><input name="address[first_name]" required value="{{ customer.first_name | escape }}" autocomplete="name"></label>
+              <label class="dda__f"><span>Phone *</span><input name="address[phone]" required type="tel" inputmode="tel" value="{{ customer.phone | escape }}" autocomplete="tel"></label>
+            </div>
+            <p class="dda__err" data-dda-err hidden></p>
+            <button type="submit" class="dda__btn dda__btn--wide" data-dda-save>Save address &amp; continue</button>
+          {%- endform -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script>window.ddPh=window.ddPh||function(x){var d=String(x||'').replace(/\D/g,'');if(d.length>10)d=d.slice(-10);return d.length===10?'+91'+d:x;};
+
+(function () {
+  var root = document.getElementById('dda'); if (!root) return;
+  root.querySelectorAll('[data-dd-after-login]').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem('dd_after_login', location.pathname); } catch (e) {} }); });
+
+  if (/[?&]saved=1/.test(location.search)) { var ok = root.querySelector('[data-dda-ok]'); if (ok) ok.hidden = false; history.replaceState(null, '', location.pathname); }
+  var goCheckout = function () { location.href = '{{ routes.root_url | append: "checkout" | replace: "//", "/" }}'; };
+  var deliver = root.querySelector('[data-dda-deliver]');
+  if (deliver) deliver.addEventListener('click', function () {
+    var pick = root.querySelector('input[name="dda-address"]:checked');
+    if (!pick) return;
+    deliver.disabled = true; deliver.textContent = 'Please wait…';
+    if (pick.dataset.default === 'true') return goCheckout();
+    fetch('/account/addresses', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var f = Array.prototype.find.call(doc.querySelectorAll('form'), function (x) { return /^AddressEditForm-/.test(x.id || '') && x.getAttribute('action') === pick.dataset.url; });
+      if (!f) return goCheckout();
+      var fd = new FormData(f);
+      fd.set('address[default]', '1'); fd.set('address[country_code]', 'IN'); fd.set('address[phone]', window.ddPh(fd.get('address[phone]')));
+      return fetch(pick.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' });
+    }).then(goCheckout, goCheckout);
+  });
+
+  // Saved addresses live on the account pages, so read them from there.
+  var listEl = root.querySelector('[data-dda-list]');
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; };
+  var loadSaved = function (cb) {
+    if (!listEl) return cb && cb(0);
+    fetch('/account/addresses', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var forms = Array.prototype.filter.call(doc.querySelectorAll('form'), function (f) { return /^AddressEditForm-/.test(f.id || '') && /\/account\/addresses\/[^/?#]+$/.test(f.getAttribute('action') || ''); });
+      var seen = {}, items = [];
+      forms.forEach(function (f) {
+        var url = f.getAttribute('action'); if (seen[url]) return; seen[url] = 1;
+        var get = function (n) { var el = f.querySelector('[name="address[' + n + ']"]'); return el ? (el.value || '').trim() : ''; };
+        if (!get('address1')) return;
+        var defEl = f.querySelector('[name="address[default]"][type="checkbox"]');
+        var fields = []; Array.prototype.forEach.call(f.querySelectorAll('input, select, textarea'), function (el) { if (!el.name || el.name === '_method' || el.name === 'website' || (el.type === 'checkbox' && !el.checked)) return; fields.push([el.name, el.value]); });
+        items.push({ url: url, def: !!(defEl && defEl.checked), tag: get('company') || 'Address', name: (get('first_name') + ' ' + get('last_name')).trim(), a1: get('address1'), a2: get('address2').split(' | Pin:')[0], city: get('city'), zip: get('zip'), phone: get('phone'), fields: fields });
+      });
+      items.sort(function (x, y) { return (y.def ? 1 : 0) - (x.def ? 1 : 0); });
+      listEl.innerHTML = items.map(function (it, i) {
+        return '<label class="dda__addr"><input type="radio" name="dda-address" data-url="' + esc(it.url) + '" data-default="' + it.def + '" data-fields="' + esc(JSON.stringify(it.fields)).replace(/"/g, '&quot;') + '"' + (i === 0 ? ' checked' : '') + '>' +
+          '<span class="dda__addr-body"><span class="dda__addr-top"><strong>' + esc(it.tag) + '</strong>' + (it.def ? '<em>Default</em>' : '') + '</span>' +
+          '<span class="dda__addr-text">' + esc([it.name, it.a1, it.a2, (it.city + ' ' + it.zip).trim()].filter(Boolean).join(', ')) + '</span>' +
+          (it.phone ? '<span class="dda__addr-phone">' + esc(it.phone) + '</span>' : '') + '</span></label>';
+      }).join('');
+      root.querySelector('[data-dda-loading]').hidden = true;
+      root.querySelector('[data-dda-label]').hidden = !items.length;
+      root.querySelector('[data-dda-cta]').hidden = !items.length;
+      root.querySelector('[data-dda-none]').hidden = !!items.length;
+      cb && cb(items.length);
+    }).catch(function () { root.querySelector('[data-dda-loading]').textContent = 'Could not load saved addresses. Please refresh.'; cb && cb(-1); });
+  };
+
+  var sheet = root.querySelector('[data-dda-sheet]'); if (!sheet) return;
+  var map, form = root.querySelector('#DdaForm'), found = root.querySelector('[data-dda-found]');
+  var f = function (k) { return form.querySelector('[data-f="' + k + '"]'); };
+  var lastLL = null, timer = null;
+  var fill = function (ll) {
+    lastLL = ll; clearTimeout(timer);
+    timer = setTimeout(function () {
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=' + ll.lat + '&lon=' + ll.lng, { headers: { 'Accept-Language': 'en' } })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          var a = d.address || {};
+          found.textContent = d.display_name ? ('📍 ' + d.display_name) : 'Pin placed.';
+          var area = [a.road, a.neighbourhood || a.suburb || a.village || a.hamlet].filter(Boolean).join(', ');
+          if (area && !f('area').dataset.touched) f('area').value = area;
+          var city = a.city || a.town || a.village || a.county || '';
+          if (city && !f('city').dataset.touched) f('city').value = city;
+          if (a.postcode && !f('zip').dataset.touched) f('zip').value = String(a.postcode).replace(/\s/g, '');
+          if (a.state && !f('province').dataset.touched) f('province').value = a.state;
+        }).catch(function () { found.textContent = 'Pin placed. Please type your address below.'; });
+    }, 450);
+  };
+  ['area', 'city', 'zip', 'province'].forEach(function (k) { f(k).addEventListener('input', function () { f(k).dataset.touched = '1'; }); });
+  var start = function () {
+    if (map || !window.L) return;
+    map = L.map('dda-map', { zoomControl: false, attributionControl: true }).setView([11.9089, 75.8017], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    map.on('moveend', function () { fill(map.getCenter()); });
+    fill(map.getCenter());
+    locate();
+  };
+  var locate = function () {
+    if (!navigator.geolocation || !map) return;
+    found.textContent = 'Finding your location…';
+    navigator.geolocation.getCurrentPosition(function (p) { map.setView([p.coords.latitude, p.coords.longitude], 18); },
+      function () { found.textContent = 'Location is off. Move the map to place the pin on your door.'; }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+  var open = function () { sheet.hidden = false; document.body.style.overflow = 'hidden'; var w = function () { window.L ? (start(), setTimeout(function () { map.invalidateSize(); }, 200)) : setTimeout(w, 150); }; w(); };
+  root.querySelectorAll('[data-dda-open]').forEach(function (b) { b.addEventListener('click', open); });
+  root.querySelector('[data-dda-close]').addEventListener('click', function () { sheet.hidden = true; document.body.style.overflow = ''; });
+  root.querySelector('[data-dda-locate]').addEventListener('click', locate);
+  loadSaved(function (n) { if (n === 0) open(); });
+  var ph = form.querySelector('input[name="address[phone]"]'); try { var sp = localStorage.getItem('dd_phone'); if (ph && !ph.value && sp) ph.value = sp; } catch (e) {}
+  var q = root.querySelector('[data-dda-q]'), res = root.querySelector('[data-dda-results]'), qt = null;
+  q.addEventListener('input', function () { clearTimeout(qt); var v = q.value.trim(); if (v.length < 3) { res.hidden = true; return; } qt = setTimeout(function () { fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=6&q=' + encodeURIComponent(v), { headers: { 'Accept-Language': 'en' } }).then(function (r) { return r.json(); }).then(function (list) { res.innerHTML = ''; list.forEach(function (it) { var li = document.createElement('li'); var b = document.createElement('button'); b.type = 'button'; b.textContent = it.display_name; b.addEventListener('click', function () { res.hidden = true; q.value = it.display_name.split(',').slice(0, 2).join(','); if (map) map.setView([+it.lat, +it.lon], 18); }); li.appendChild(b); res.appendChild(li); }); res.hidden = !list.length; }).catch(function () { res.hidden = true; }); }, 400); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = root.querySelector('[data-dda-err]'); err.hidden = true;
+    var pin = lastLL ? (' | Pin: ' + lastLL.lat.toFixed(6) + ',' + lastLL.lng.toFixed(6) + ' https://maps.google.com/?q=' + lastLL.lat.toFixed(6) + ',' + lastLL.lng.toFixed(6)) : '';
+    f('address2').value = f('area').value.trim() + pin;
+    var btn = root.querySelector('[data-dda-save]'); btn.disabled = true; btn.textContent = 'Saving…';
+    var nfd = new FormData(form); nfd.set('address[phone]', ddPh(nfd.get('address[phone]'))); fetch(form.action, { method: 'POST', body: nfd, credentials: 'same-origin', redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function () { location.replace(location.pathname + '?saved=1'); })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Save address & continue'; err.textContent = 'Could not save the address. Please check the fields and try again.'; err.hidden = false; });
+  });
+})();
+</script>
+
+<style>
+  .dda { --g:#0E6B3B; --g-dark:#094A29; --g-soft:#EAF4EE; --ink:#111; --muted:#57534E; --line:#E3ECE6; background:#F6F8F7; min-height: 70vh; }
+  .dda__wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; }
+  .dda__back { display:inline-block; color: var(--g); font-weight:700; text-decoration:none; margin: 4px 0 10px; }
+  .dda__title { margin:0; font-size: 1.5rem; font-weight:800; letter-spacing:-.02em; color: var(--ink); }
+  .dda__cart { margin: 4px 0 16px; color: var(--muted); font-weight:600; }
+  .dda__card { background:#fff; border:1px solid var(--line); border-radius: 18px; padding: 22px; text-align:center; }
+  .dda__login svg { width:44px; height:44px; fill:none; stroke: var(--g); stroke-width:1.8; }
+  .dda__login h2 { margin: 8px 0 6px; font-size:1.2rem; }
+  .dda__login p, .dda__none p, .dda__empty p { color: var(--muted); margin: 0 0 16px; }
+  .dda__btn { display:inline-flex; align-items:center; justify-content:center; min-height: 50px; padding: 0 24px; border-radius: 14px; background: var(--g); color:#fff; font-weight:800; font-size: 1rem; text-decoration:none; border:0; cursor:pointer; margin: 4px; }
+  .dda__btn:hover { background: var(--g-dark); }
+  .dda__btn[disabled] { opacity:.6; }
+  .dda__btn--ghost { background:#fff; color: var(--g-dark); border:1.5px solid var(--g); }
+  .dda__btn--wide { width:100%; margin: 0; }
+  .dda__add { width:100%; display:flex; align-items:center; gap:14px; text-align:left; background:#fff; border:1.5px dashed var(--g); border-radius: 16px; padding: 14px 16px; cursor:pointer; font: inherit; color: var(--ink); }
+  .dda__plus { flex:0 0 36px; height:36px; border-radius:50%; background: var(--g-soft); color: var(--g); font-size: 1.4rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .dda__add small { display:block; color: var(--muted); font-size:.85rem; }
+  .dda__label { margin: 20px 4px 8px; font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); }
+  .dda__list { display:flex; flex-direction:column; gap: 10px; }
+  .dda__addr { display:flex; gap: 12px; align-items:flex-start; background:#fff; border:1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; cursor:pointer; }
+  .dda__addr:has(input:checked) { border-color: var(--g); background: #FBFEFC; box-shadow: 0 0 0 3px rgba(14,107,59,.10); }
+  .dda__addr input { margin-top: 4px; accent-color: var(--g); width:18px; height:18px; }
+  .dda__addr-body { display:flex; flex-direction:column; gap: 3px; min-width:0; }
+  .dda__addr-top { display:flex; align-items:center; gap:8px; }
+  .dda__addr-top em { font-style:normal; font-size:.72rem; font-weight:800; color: var(--g); background: var(--g-soft); padding: 2px 8px; border-radius: 999px; }
+  .dda__addr-text { color:#374151; font-size:.92rem; line-height:1.4; }
+  .dda__addr-phone { color: var(--muted); font-size:.85rem; }
+  .dda__cta { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); margin-top: 16px; }
+  .dda__sheet { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .dda__sheet[hidden] { display:none; }
+  .dda__sheet-inner { width: 100%; max-width: 640px; max-height: 94vh; overflow-y:auto; background:#fff; border-radius: 22px 22px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .dda__sheet-head { display:flex; align-items:center; justify-content:space-between; margin-bottom: 10px; }
+  .dda__sheet-head h2 { margin:0; font-size:1.15rem; }
+  .dda__x { border:0; background: #F3F4F6; width:36px; height:36px; border-radius:50%; font-size: 1rem; cursor:pointer; }
+  .dda__search { display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius: 14px; padding: 0 14px; margin-bottom: 8px; background:#fff; }
+  .dda__search:focus-within { border-color: var(--g); }
+  .dda__search svg { width:20px; height:20px; fill:none; stroke: var(--muted); stroke-width:2; flex:0 0 auto; }
+  .dda__search input { flex:1; border:0; outline:0; font: inherit; font-size:16px; padding: 13px 0; background:transparent; min-width:0; }
+  .dda__results { list-style:none; margin: 0 0 8px; padding: 4px; border:1px solid var(--line); border-radius: 14px; background:#fff; max-height: 220px; overflow-y:auto; }
+  .dda__results button { width:100%; text-align:left; border:0; background:none; padding: 10px 12px; font: inherit; font-size:.9rem; color: var(--ink); border-radius: 10px; cursor:pointer; }
+  .dda__results button:hover { background: var(--g-soft); }
+  .dda__loading { color: var(--muted); margin: 16px 4px; }
+  .dda__ok { background: var(--g-soft); color: var(--g-dark); font-weight:700; padding: 12px 14px; border-radius: 12px; margin: 0 0 12px; }
+  .dda__map-wrap { position:relative; border-radius: 16px; overflow:hidden; border:1px solid var(--line); }
+  .dda__map { height: 300px; }
+  .dda__pin { position:absolute; left:50%; top:50%; transform: translate(-50%, -100%); z-index: 500; pointer-events:none; }
+  .dda__pin svg { width: 40px; height: 40px; fill: var(--g); filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+  .dda__locate { position:absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 500; border:0; background:#fff; color: var(--g-dark); font-weight:800; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor:pointer; white-space:nowrap; }
+  .dda__found { margin: 10px 2px 12px; font-size:.9rem; color:#374151; line-height:1.4; }
+  .dda__form { display:flex; flex-direction:column; gap: 10px; }
+  .dda__tags { display:flex; gap:8px; }
+  .dda__tags label { cursor:pointer; }
+  .dda__tags input { position:absolute; opacity:0; }
+  .dda__tags span { display:inline-block; padding: 8px 16px; border-radius: 999px; border:1.5px solid var(--line); font-weight:700; font-size:.9rem; }
+  .dda__tags input:checked + span { border-color: var(--g); background: var(--g-soft); color: var(--g-dark); }
+  .dda__f { display:flex; flex-direction:column; gap: 4px; font-size:.82rem; font-weight:700; color: var(--muted); flex:1; }
+  .dda__f input { font: inherit; font-size: 16px; color: var(--ink); font-weight:500; border:1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none; background:#fff; }
+  .dda__f input:focus { border-color: var(--g); }
+  .dda__row { display:flex; gap: 10px; }
+  .dda__err { color:#B42318; font-weight:700; margin:0; }
+  @media (min-width: 750px) { .dda__sheet { align-items:center; } .dda__sheet-inner { border-radius: 22px; } .dda__cta { bottom: 16px; } }
+</style>
+
+{% schema %}
+{ "name": "Delivery address", "settings": [] }
+{% endschema %}

@@ -1,0 +1,394 @@
+{%- comment -%}
+  One past order (templates/customers/order.json): number, date and statuses, the items (with
+  the seller of each one on a marketplace), tracking, the totals and both addresses. "Order
+  again" posts to the platform's reorder address, which puts the items back in the bag.
+{%- endcomment -%}
+{%- liquid
+  assign t_title = 'customer.order.title' | t: name: order.name
+  assign order_date = order.created_at | date: '%B %-d, %Y'
+  assign t_intro = 'customer.order.placed_on' | t: date: order_date
+  assign t_back = 'customer.order.back' | t
+  assign items_count = 0
+  for line_item in order.line_items
+    assign items_count = items_count | plus: line_item.quantity
+  endfor
+  assign tracking_count = 0
+  for fulfillment in order.fulfillments
+    if fulfillment.tracking_number != blank or fulfillment.tracking_url != blank
+      assign tracking_count = tracking_count | plus: 1
+    endif
+  endfor
+-%}
+<div class="section section--main-order scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width">
+    {% render 'customer-page-header', title: t_title, intro: t_intro, back_url: routes.account_url, back_label: t_back %}
+
+    <div class="customer-order__statuses cluster" role="list" aria-label="{{ 'customer.order.status_label' | t }}">
+      <p class="customer-order__status" role="listitem">
+        <span class="customer-order__status-label">{{ 'customer.order.payment_status' | t }}</span>
+        <span class="customer-status customer-status--{{ order.financial_status | handleize }}">{{ order.financial_status_label | escape }}</span>
+      </p>
+      <p class="customer-order__status" role="listitem">
+        <span class="customer-order__status-label">{{ 'customer.order.delivery_status' | t }}</span>
+        {%- if order.cancelled -%}
+          <span class="customer-status customer-status--cancelled">{{ 'customer.order.cancelled' | t }}</span>
+        {%- else -%}
+          <span class="customer-status customer-status--{{ order.fulfillment_status | handleize }}">{{ order.fulfillment_status_label | escape }}</span>
+        {%- endif -%}
+      </p>
+    </div>
+
+    {%- if order.cancelled -%}
+      {%- assign cancelled_date = order.cancelled_at | date: '%B %-d, %Y' -%}
+      <p class="customer-order__alert" role="status">
+        {%- render 'icon', name: 'info', size: 'sm' -%}
+        <span>{{ 'customer.order.cancelled_on' | t: date: cancelled_date }}</span>
+      </p>
+    {%- endif -%}
+
+    <div class="customer-order">
+      <section class="customer-order__items" aria-labelledby="OrderItems-{{ section.id }}">
+        <div class="customer-order__heading">
+          <h2 class="h4" id="OrderItems-{{ section.id }}">{{ 'customer.order.items_title' | t }}</h2>
+          <p class="customer-order__count">{{ 'customer.order.items_count' | t: count: items_count }}</p>
+        </div>
+        <ul class="customer-order__lines" role="list">
+          {%- for line_item in order.line_items -%}
+            <li class="customer-line">
+              <div class="customer-line__media">
+                {%- if line_item.image != blank -%}
+                  {%- if line_item.url != blank -%}<a href="{{ line_item.url }}" tabindex="-1" aria-hidden="true">{%- endif -%}
+                  {{ line_item.image | image_url: width: 240 | image_tag: widths: '80,160,240', sizes: '96px', loading: 'lazy', alt: line_item.product_title, class: 'customer-line__image' }}
+                  {%- if line_item.url != blank -%}</a>{%- endif -%}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'customer-line__placeholder placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              <div class="customer-line__info">
+                {%- if line_item.product.seller -%}
+                  {% render 'seller-line', seller: line_item.product.seller %}
+                {%- endif -%}
+                <h3 class="customer-line__title">
+                  {%- if line_item.url != blank -%}
+                    <a class="link" href="{{ line_item.url }}">{{ line_item.product_title | escape }}</a>
+                  {%- else -%}
+                    {{ line_item.product_title | escape }}
+                  {%- endif -%}
+                </h3>
+                {%- if line_item.variant_title != blank -%}
+                  <p class="customer-line__variant">{{ line_item.variant_title | escape }}</p>
+                {%- endif -%}
+                {%- for property in line_item.properties -%}
+                  {%- assign property_first = property.first | slice: 0 -%}
+                  {%- if property.last != blank and property_first != '_' -%}
+                    <p class="customer-line__variant">{{ property.first | escape }}: {{ property.last | escape }}</p>
+                  {%- endif -%}
+                {%- endfor -%}
+                <p class="customer-line__meta">
+                  <span>{{ 'customer.order.quantity' | t: quantity: line_item.quantity }}</span>
+                  {%- if line_item.quantity > 1 -%}
+                    <span aria-hidden="true">&middot;</span>
+                    {%- assign each_price = line_item.final_price | money -%}
+                    <span>{{ 'customer.order.each' | t: price: each_price }}</span>
+                  {%- endif -%}
+                </p>
+                {%- if line_item.fulfillment_status == 'fulfilled' -%}
+                  <p class="customer-line__shipped"><span class="customer-status customer-status--fulfilled">{{ 'customer.order.shipped' | t }}</span></p>
+                {%- elsif line_item.fulfillment_status == 'partial' -%}
+                  <p class="customer-line__shipped"><span class="customer-status customer-status--partial">{{ 'customer.order.partially_shipped' | t }}</span></p>
+                {%- endif -%}
+              </div>
+              <div class="customer-line__total">
+                {%- if line_item.original_line_price > line_item.final_line_price -%}
+                  <s class="price__compare"><span class="visually-hidden">{{ 'products.regular_price' | t }}</span> {{ line_item.original_line_price | money }}</s>
+                {%- endif -%}
+                <span class="customer-line__price">{{ line_item.final_line_price | money }}</span>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if order.note != blank -%}
+          <div class="customer-panel customer-order__note">
+            <h3 class="customer-panel__title">{% render 'icon', name: 'chat', size: 'sm' %}<span>{{ 'customer.order.note_title' | t }}</span></h3>
+            <p class="customer-panel__text">{{ order.note | escape | newline_to_br }}</p>
+          </div>
+        {%- endif -%}
+      </section>
+
+      <aside class="customer-order__side" aria-label="{{ 'customer.order.summary_title' | t }}">
+        <div class="customer-panel customer-order__summary">
+          <h2 class="customer-panel__title">{% render 'icon', name: 'tag', size: 'sm' %}<span>{{ 'customer.order.summary_title' | t }}</span></h2>
+          <dl class="customer-totals">
+            <div class="customer-totals__row">
+              <dt>{{ 'customer.order.subtotal' | t }}</dt>
+              <dd>{{ order.line_items_subtotal_price | money }}</dd>
+            </div>
+            {%- for discount in order.cart_level_discount_applications -%}
+              <div class="customer-totals__row customer-totals__row--discount">
+                <dt>
+                  {{- 'customer.order.discount' | t -}}
+                  {%- if discount.title != blank %} <span class="customer-totals__code">{% render 'icon', name: 'tag', size: 'sm' %}{{ discount.title | escape }}</span>{% endif -%}
+                </dt>
+                <dd>-{{ discount.total_allocated_amount | money }}</dd>
+              </div>
+            {%- else -%}
+              {%- if order.total_discounts > 0 -%}
+                <div class="customer-totals__row customer-totals__row--discount">
+                  <dt>{{ 'customer.order.discount' | t }}</dt>
+                  <dd>-{{ order.total_discounts | money }}</dd>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+            <div class="customer-totals__row">
+              <dt>
+                {{- 'customer.order.shipping' | t -}}
+                {%- if order.shipping_methods.size > 0 and order.shipping_methods[0].title != blank %} <span class="customer-totals__method">{{ order.shipping_methods[0].title | escape }}</span>{% endif -%}
+              </dt>
+              <dd>{{ order.shipping_price | money }}</dd>
+            </div>
+            {%- if order.total_tax > 0 -%}
+              <div class="customer-totals__row">
+                <dt>{% if order.taxes_included %}{{ 'customer.order.tax_included' | t }}{% else %}{{ 'customer.order.tax' | t }}{% endif %}</dt>
+                <dd>{{ order.total_tax | money }}</dd>
+              </div>
+            {%- endif -%}
+            <div class="customer-totals__row customer-totals__row--total">
+              <dt>{{ 'customer.order.total' | t }}</dt>
+              <dd>{{ order.total_price | money_with_currency }}</dd>
+            </div>
+            {%- if order.total_refunded_amount > 0 -%}
+              <div class="customer-totals__row customer-totals__row--refund">
+                <dt>{{ 'customer.order.refunded' | t }}</dt>
+                <dd>-{{ order.total_refunded_amount | money }}</dd>
+              </div>
+              <div class="customer-totals__row customer-totals__row--net">
+                <dt>{{ 'customer.order.net_total' | t }}</dt>
+                <dd>{{ order.total_net_amount | money_with_currency }}</dd>
+              </div>
+            {%- endif -%}
+          </dl>
+          {%- if section.settings.show_reorder and order.line_items.size > 0 -%}
+            <form method="post" action="{{ routes.account_url }}/reorder/{{ order.__orderId | url_encode }}" class="customer-order__reorder">
+              <button type="submit" class="button button--primary button--block" aria-describedby="ReorderHelp-{{ section.id }}">
+                {%- render 'icon', name: 'bag', size: 'sm' -%}
+                <span>{{ 'customer.order.order_again' | t }}</span>
+              </button>
+              <p class="customer-order__help" id="ReorderHelp-{{ section.id }}">{{ 'customer.order.order_again_help' | t }}</p>
+            </form>
+          {%- endif -%}
+        </div>
+
+        {%- if tracking_count > 0 -%}
+          <div class="customer-panel customer-order__tracking">
+            <h2 class="customer-panel__title">{% render 'icon', name: 'truck', size: 'sm' %}<span>{{ 'customer.order.tracking_title' | t }}</span></h2>
+            <ul class="customer-order__parcels" role="list">
+              {%- assign seen = '|' -%}
+              {%- for fulfillment in order.fulfillments -%}
+                {%- assign marker = fulfillment.id | append: '|' | prepend: '|' -%}
+                {%- if seen contains marker -%}{%- continue -%}{%- endif -%}
+                {%- assign seen = seen | append: fulfillment.id | append: '|' -%}
+                {%- if fulfillment.tracking_number == blank and fulfillment.tracking_url == blank -%}{%- continue -%}{%- endif -%}
+                <li class="customer-order__parcel">
+                  <div class="customer-order__parcel-text">
+                    {%- if fulfillment.tracking_company != blank -%}
+                      <p class="customer-order__carrier">{{ fulfillment.tracking_company | escape }}</p>
+                    {%- endif -%}
+                    {%- if fulfillment.tracking_number != blank -%}
+                      <p class="customer-panel__text">{%- assign tracking_number = fulfillment.tracking_number | escape -%}{{ 'customer.order.tracking_number' | t: number: tracking_number }}</p>
+                    {%- endif -%}
+                  </div>
+                  {%- if fulfillment.tracking_url != blank -%}
+                    <a class="button button--secondary button--sm" href="{{ fulfillment.tracking_url | escape }}" target="_blank" rel="noopener noreferrer">
+                      <span>{{ 'customer.order.track' | t }}</span>
+                      {%- render 'icon', name: 'external', size: 'sm' -%}
+                      <span class="visually-hidden">({{ 'general.new_window' | t }})</span>
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <div class="customer-panel">
+          <h2 class="customer-panel__title">{% render 'icon', name: 'pin', size: 'sm' %}<span>{{ 'customer.order.shipping_address' | t }}</span></h2>
+          {%- if order.shipping_address -%}
+            <address class="customer-address-text">{{ order.shipping_address | format_address }}</address>
+          {%- else -%}
+            <p class="customer-panel__text">{{ 'customer.order.no_shipping' | t }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if order.billing_address -%}
+          <div class="customer-panel">
+            <h2 class="customer-panel__title">{% render 'icon', name: 'lock', size: 'sm' %}<span>{{ 'customer.order.billing_address' | t }}</span></h2>
+            <address class="customer-address-text">{{ order.billing_address | format_address }}</address>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.show_status_link and order.order_status_url != blank -%}
+          <a class="link customer-panel__link customer-order__status-link" href="{{ order.order_status_url }}">
+            <span>{{ 'customer.order.status_page' | t }}</span>
+            {%- render 'icon', name: 'arrow-right', size: 'sm' -%}
+          </a>
+        {%- endif -%}
+      </aside>
+    </div>
+  </div>
+</div>
+{%- stylesheet -%}
+.section--main-order .customer-page__header { margin-block-end: var(--space-5); }
+.section--main-order .customer-order__statuses { --cluster-gap: var(--space-3) var(--space-6); margin-block-end: var(--space-6); }
+.section--main-order .customer-order__status { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.section--main-order .customer-order__status-label { color: var(--color-muted); }
+.section--main-order .customer-order__alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-sale) 8%, var(--color-bg));
+  color: color-mix(in srgb, var(--color-sale) 75%, var(--color-fg));
+  font-size: var(--text-sm);
+}
+.section--main-order .customer-order__alert .icon { flex-shrink: 0; }
+.section--main-order .customer-order { display: grid; gap: var(--space-7); align-items: start; }
+.section--main-order .customer-order__items { min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.section--main-order .customer-order__heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.section--main-order .customer-order__heading .h4 { margin: 0; }
+.section--main-order .customer-order__count { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.section--main-order .customer-order__lines { display: flex; flex-direction: column; margin: 0; padding: 0; border-block-start: 1px solid var(--color-line); }
+
+.section--main-order .customer-line {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+  padding-block: var(--space-5);
+  border-block-end: 1px solid var(--color-line);
+}
+.section--main-order .customer-line__media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--color-surface);
+}
+.section--main-order .customer-line__media a { display: block; height: 100%; }
+.section--main-order .customer-line__image,
+.section--main-order .customer-line__placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
+.section--main-order .customer-line__info { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.section--main-order .customer-line__info .seller-line { margin: 0; font-size: var(--text-xs); }
+.section--main-order .customer-line__title { margin: 0; font-family: var(--font-body); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.section--main-order .customer-line__title .link { color: inherit; }
+.section--main-order .customer-line__variant,
+.section--main-order .customer-line__meta { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.section--main-order .customer-line__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.section--main-order .customer-line__shipped { margin: var(--space-1) 0 0; }
+.section--main-order .customer-line__total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: var(--text-sm); text-align: end; white-space: nowrap; }
+.section--main-order .customer-line__price { font-weight: 600; font-size: var(--text-md); }
+
+.section--main-order .customer-order__side { display: flex; flex-direction: column; gap: var(--space-4); }
+.section--main-order .customer-order__summary { background: var(--color-surface); border-color: transparent; }
+.section--main-order .customer-totals { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.section--main-order .customer-totals__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
+.section--main-order .customer-totals__row dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-muted); }
+.section--main-order .customer-totals__row dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.section--main-order .customer-totals__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.section--main-order .customer-totals__method { font-size: var(--text-xs); }
+.section--main-order .customer-totals__row--discount dd { color: var(--color-success); }
+.section--main-order .customer-totals__row--total {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-line);
+  font-size: var(--text-lg);
+}
+.section--main-order .customer-totals__row--total dt { color: var(--color-fg); font-weight: 600; }
+.section--main-order .customer-totals__row--total dd { font-weight: 700; }
+.section--main-order .customer-totals__row--refund dd { color: var(--color-sale); }
+.section--main-order .customer-totals__row--net dt { color: var(--color-fg); font-weight: 600; }
+.section--main-order .customer-totals__row--net dd { font-weight: 600; }
+.section--main-order .customer-order__reorder { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-2); }
+.section--main-order .customer-order__reorder .button { gap: var(--space-2); }
+.section--main-order .customer-order__help { margin: 0; font-size: var(--text-xs); color: var(--color-muted); text-align: center; }
+
+.section--main-order .customer-order__parcels { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; }
+.section--main-order .customer-order__parcel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.section--main-order .customer-order__parcel + .customer-order__parcel { padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-line); }
+.section--main-order .customer-order__parcel-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.section--main-order .customer-order__carrier { margin: 0; font-weight: 600; font-size: var(--text-sm); }
+.section--main-order .customer-order__parcel .button { gap: var(--space-2); }
+.section--main-order .customer-order__status-link { padding-inline: var(--space-1); }
+
+@media screen and (min-width: 750px) {
+  .section--main-order .customer-line { grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--space-5); }
+}
+@media screen and (min-width: 990px) {
+  .section--main-order .customer-order { grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-8); }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Order",
+  "tag": "section",
+  "class": "section-main-order",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_reorder",
+      "label": "Show \"Order again\"",
+      "info": "Puts the items from this order back in the shopper's bag.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_status_link",
+      "label": "Link to the order status page",
+      "info": "The page from the order email, which shoppers can share without signing in.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ]
+}
+{% endschema %}

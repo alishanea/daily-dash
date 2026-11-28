@@ -1,0 +1,94 @@
+{%- comment -%}
+  Add to cart and Buy now for the chosen variant: a real form posting to /cart/add, so it works
+  before scripts load. When the variant is sold out, a form to be told when it is back.
+  Redrawn after every variant change ([data-variant-swap="buy"]).
+  Parameters:
+  - product (product, required)
+  - variant (variant, required): the chosen variant
+  - form_id (string, required): the form's id; the quantity field points at it
+  - show_buy_now (boolean, optional): default true
+  - show_waitlist (boolean, optional): default true
+  Usage: {% render 'product-buy-buttons', product: product, variant: current_variant, form_id: form_id %}
+{%- endcomment -%}
+{%- liquid
+  assign waitlist_url = routes.root_url | append: '/waitlist' | replace: '//', '/'
+  assign variant_available = variant.available
+  if product.available == false
+    assign variant_available = false
+  endif
+-%}
+<div class="product-buy" data-variant-swap="buy">
+  <product-form class="product-form" data-section-id="{{ section.id }}">
+    {%- form 'product', product, id: form_id, class: 'product-form__form', novalidate: 'novalidate' -%}
+      <input type="hidden" name="id" value="{{ variant.id }}"{% if variant == blank %} disabled{% endif %}>
+      <div class="form-errors" role="alert" hidden></div>
+      <div class="product-form__buttons">
+        <button
+          type="submit"
+          name="add"
+          class="button button--primary button--lg button--block product-form__add"
+          data-product-add
+          {% unless variant_available %}disabled{% endunless %}
+        >
+          {%- render 'icon', name: 'bag' -%}
+          <span data-add-text>
+            {%- if variant == blank -%}
+              {{ 'products.unavailable' | t }}
+            {%- elsif variant_available -%}
+              {{ 'products.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.sold_out' | t }}
+            {%- endif -%}
+          </span>
+        </button>
+        {%- if show_buy_now != false and variant_available -%}
+          <button type="submit" name="checkout_now" class="button button--secondary button--lg button--block product-form__buy-now">
+            {{- 'product.buy_now' | t -}}
+          </button>
+        {%- endif -%}
+      </div>
+    {%- endform -%}
+  </product-form>
+
+  {%- if show_waitlist != false and variant != blank and variant_available == false -%}
+    <product-waitlist class="product-waitlist">
+      <form class="product-waitlist__form stack" action="{{ waitlist_url }}" method="post" novalidate>
+        <div class="product-waitlist__intro">
+          {%- render 'icon', name: 'mail' -%}
+          <div>
+            <p class="product-waitlist__title">{{ 'product.waitlist.title' | t }}</p>
+            <p class="product-waitlist__text">{{ 'product.waitlist.text' | t }}</p>
+          </div>
+        </div>
+        <input type="hidden" name="variant_id" value="{{ variant.id }}">
+        <div class="product-waitlist__trap" aria-hidden="true">
+          <label for="Waitlist-website-{{ section.id }}">{{ 'product.waitlist.leave_empty' | t }}</label>
+          <input type="text" id="Waitlist-website-{{ section.id }}" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="field field--inline">
+          <label class="visually-hidden" for="Waitlist-email-{{ section.id }}">{{ 'general.email' | t }}</label>
+          <input
+            class="field__input"
+            type="email"
+            id="Waitlist-email-{{ section.id }}"
+            name="email"
+            autocomplete="email"
+            required
+            placeholder="{{ 'product.waitlist.email_placeholder' | t | escape }}"
+          >
+          <button type="submit" class="button button--secondary">{{ 'product.waitlist.submit' | t }}</button>
+        </div>
+        <p
+          class="form-errors"
+          role="alert"
+          hidden
+          data-waitlist-error
+          data-text-invalid="{{ 'product.waitlist.invalid_email' | t | escape }}"
+          data-text-busy="{{ 'product.waitlist.too_many' | t | escape }}"
+          data-text-generic="{{ 'errors.generic' | t | escape }}"
+        ></p>
+        <p class="form-success" role="status" hidden data-waitlist-success>{{ 'product.waitlist.success' | t }}</p>
+      </form>
+    </product-waitlist>
+  {%- endif -%}
+</div>

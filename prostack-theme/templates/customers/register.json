@@ -1,0 +1,32 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-register",
+      "settings": {
+        "show_marketing": true,
+        "show_aside": true,
+        "aside_heading": "Why create an account",
+        "aside_color_scheme": "scheme-2",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 64
+      },
+      "blocks": {
+        "one": {
+          "type": "benefit",
+          "settings": { "icon": "bag", "title": "Order again in a tap", "text": "Put a past order back in your bag whenever you run low." }
+        },
+        "orders": {
+          "type": "benefit",
+          "settings": { "icon": "truck", "title": "Follow every order", "text": "See where each parcel is, from order to your door." }
+        },
+        "checkout": {
+          "type": "benefit",
+          "settings": { "icon": "clock", "title": "Check out faster", "text": "Save your addresses once and they are filled in for you." }
+        }
+      },
+      "block_order": ["one", "orders", "checkout"]
+    }
+  },
+  "order": ["main"]
+}

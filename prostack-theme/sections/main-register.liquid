@@ -1,0 +1,198 @@
+{%- comment -%}
+  Create an account page (templates/customers/register.json): first and last name, email and
+  password. After it is sent the platform emails a code to confirm the address.
+{%- endcomment -%}
+<div class="section section--main-register scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width">
+    <div class="customer-auth">
+      <div class="customer-auth__card">
+        <header class="customer-auth__header">
+          <h1 class="h2">{{ 'customer.register.title' | t }}</h1>
+          <p class="customer-auth__intro">{{ 'customer.register.intro' | t }}</p>
+        </header>
+
+        {%- form 'create_customer', class: 'customer-auth__form' -%}
+          {%- assign errors_id = 'RegisterErrors-' | append: section.id -%}
+          {% render 'customer-form-errors', form: form, id: errors_id %}
+          <div class="customer-auth__row customer-auth__row--split">
+            <div class="field">
+              <label class="field__label" for="RegisterFirstName-{{ section.id }}">{{ 'customer.register.first_name' | t }}</label>
+              <input class="field__input" type="text" id="RegisterFirstName-{{ section.id }}" name="customer[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="RegisterLastName-{{ section.id }}">{{ 'customer.register.last_name' | t }} <span class="text-muted">{{ 'customer.optional' | t }}</span></label>
+              <input class="field__input" type="text" id="RegisterLastName-{{ section.id }}" name="customer[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="RegisterPhone-{{ section.id }}">Mobile number</label>
+            <div class="dd-phone"><span class="dd-phone__cc">+91</span><input class="field__input" type="tel" id="RegisterPhone-{{ section.id }}" name="customer[phone]" value="{{ form.phone | escape }}" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required data-dd-phone></div>
+            <p class="field__help">We use this number for delivery updates and to reach you at your door.</p>
+          </div>
+          <script>
+            (function () {
+              var p = document.querySelector('[data-dd-phone]'); if (!p) return;
+              var f = p.closest('form');
+              f.addEventListener('submit', function () {
+                var n = p.value.replace(/\D/g, '').slice(-10);
+                try { localStorage.setItem('dd_phone', n); } catch (e) {}
+                p.value = '+91' + n;
+              });
+            })();
+          </script>
+          <style>
+            .dd-phone { display:flex; align-items:stretch; }
+            .dd-phone__cc { display:flex; align-items:center; padding: 0 12px; border:1px solid var(--color-line, #E3ECE6); border-right:0; border-radius: var(--radius-sm, 10px) 0 0 var(--radius-sm, 10px); background:#F3F7F4; font-weight:700; }
+            .dd-phone .field__input { border-radius: 0 var(--radius-sm, 10px) var(--radius-sm, 10px) 0; }
+          </style>
+          <div class="field">
+            <label class="field__label" for="RegisterEmail-{{ section.id }}">Email <span class="text-muted">(for receipts and sign-in)</span></label>
+            <input class="field__input" type="email" id="RegisterEmail-{{ section.id }}" name="customer[email]" value="{{ form.email | escape }}" autocomplete="email" autocapitalize="off" spellcheck="false" required
+              {%- if form.errors.email %} aria-invalid="true"{% endif %}
+              aria-describedby="RegisterEmailHelp-{{ section.id }}{% if form.errors %} {{ errors_id }}{% endif %}">
+            <p class="field__help" id="RegisterEmailHelp-{{ section.id }}">{{ 'customer.register.confirm_note' | t }}</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="RegisterPassword-{{ section.id }}">{{ 'general.password' | t }}</label>
+            <div class="field__control">
+              <input class="field__input" type="password" id="RegisterPassword-{{ section.id }}" name="customer[password]" autocomplete="new-password" minlength="10" maxlength="200" required
+                {%- if form.errors.password %} aria-invalid="true"{% endif %}
+                aria-describedby="RegisterPasswordHelp-{{ section.id }}">
+              <button type="button" class="icon-button icon-button--sm" data-toggle-password aria-controls="RegisterPassword-{{ section.id }}" aria-pressed="false" aria-label="{{ 'general.show_password' | t }}">
+                {%- render 'icon', name: 'eye', size: 'sm' -%}
+              </button>
+            </div>
+            <p class="field__help" id="RegisterPasswordHelp-{{ section.id }}">{{ 'customer.register.password_help' | t }}</p>
+          </div>
+          {%- if section.settings.show_marketing -%}
+            <label class="checkbox">
+              <input type="checkbox" name="customer[accepts_marketing]" value="1"{% if form.accepts_marketing %} checked{% endif %}>
+              <span>{{ 'customer.register.accepts_marketing' | t }}</span>
+            </label>
+          {%- endif -%}
+          <button type="submit" class="button button--primary button--block button--lg">{{ 'customer.register.submit' | t }}</button>
+        {%- endform -%}
+
+        <p class="customer-auth__switch">
+          {{- 'customer.register.have_account' | t -}}
+          <a class="link" href="{{ routes.account_login_url }}">{{ 'customer.register.sign_in' | t }}</a>
+        </p>
+      </div>
+
+      {%- render 'customer-auth-aside' -%}
+    </div>
+  </div>
+</div>
+<script type="module" src="{{ 'customer.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Create account",
+  "tag": "section",
+  "class": "section-main-register",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_marketing",
+      "label": "Ask to join the mailing list",
+      "info": "Adds an unticked box so shoppers can choose to get your emails.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Side panel"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_aside",
+      "label": "Show the side panel",
+      "info": "Lists the reasons to have an account. Add or change them as blocks.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "aside_heading",
+      "label": "Panel heading",
+      "default": "Why create an account"
+    },
+    {
+      "type": "color_scheme",
+      "id": "aside_color_scheme",
+      "label": "Panel colour scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Reason",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "bag", "label": "Bag" },
+            { "value": "return", "label": "Return" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "store", "label": "Shop" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "sparkle", "label": "Sparkle" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Add a short title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Say in one sentence why this helps."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4
+}
+{% endschema %}

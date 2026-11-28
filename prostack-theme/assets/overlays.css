@@ -1,0 +1,930 @@
+/*
+  Bazaar overlays.css
+  Drawers and modals on native <dialog>, lightbox, toasts, mega menu panels, the mobile menu,
+  sticky buy bar, cart lines and the free delivery bar.
+  Open and close animate with transitions plus @starting-style; browsers without support
+  simply show and hide. Nothing moves under prefers-reduced-motion (see base.css).
+*/
+
+/* Shared dialog reset ------------------------------------------------------ */
+dialog {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+dialog::backdrop {
+  background: rgb(16 17 20 / 0.42);
+  background: var(--color-overlay, rgb(16 17 20 / 0.42));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* Lock the page behind an open modal dialog. */
+html.has-overlay,
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.drawer,
+.modal,
+.lightbox {
+  transition:
+    transform var(--duration-slow) var(--ease),
+    opacity var(--duration-slow) var(--ease),
+    overlay var(--duration-slow) var(--ease) allow-discrete,
+    display var(--duration-slow) var(--ease) allow-discrete;
+}
+
+.drawer::backdrop,
+.modal::backdrop,
+.lightbox::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--duration-slow) var(--ease),
+    overlay var(--duration-slow) var(--ease) allow-discrete,
+    display var(--duration-slow) var(--ease) allow-discrete;
+}
+
+.drawer[open]::backdrop,
+.modal[open]::backdrop,
+.lightbox[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .drawer[open]::backdrop,
+  .modal[open]::backdrop,
+  .lightbox[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Drawer ------------------------------------------------------------------- */
+.drawer {
+  --drawer-width: min(440px, calc(100vw - 40px));
+  --drawer-from: translateX(100%);
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  width: var(--drawer-width);
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  transform: var(--drawer-from);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+[dir="rtl"] .drawer {
+  --drawer-from: translateX(-100%);
+}
+
+.drawer--start {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  --drawer-from: translateX(-100%);
+}
+
+[dir="rtl"] .drawer--start {
+  --drawer-from: translateX(100%);
+}
+
+.drawer--bottom,
+[dir="rtl"] .drawer--bottom {
+  --drawer-from: translateY(100%);
+  inset-block-start: auto;
+  inset-inline: 0;
+  width: 100%;
+  height: auto;
+  max-height: 88dvh;
+  border-start-start-radius: calc(var(--radius) + 6px);
+  border-start-end-radius: calc(var(--radius) + 6px);
+}
+
+.drawer[open] {
+  transform: none;
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: var(--drawer-from);
+  }
+}
+
+.drawer__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: inherit;
+}
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  position: relative;
+  min-height: 64px;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5) var(--space-3);
+  border-block-end: 1px solid var(--color-line);
+}
+
+.drawer--bottom .drawer__header::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline: 0;
+  width: 40px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 4px;
+  background: var(--color-line);
+}
+
+.drawer__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-heading-weight);
+  letter-spacing: -0.01em;
+}
+
+.drawer__title-count {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.drawer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.drawer__footer:empty {
+  display: none;
+}
+
+/* Modal: centred card on desktop, a bottom sheet on phones ----------------- */
+.modal {
+  --modal-width: 560px;
+  position: fixed;
+  width: min(var(--modal-width), calc(100vw - 32px));
+  max-height: min(88dvh, 860px);
+  margin: auto;
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.modal--wide {
+  --modal-width: 980px;
+}
+
+.modal[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (max-width: 749.98px) {
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin-block-end: 0;
+    margin-inline: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .modal[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+}
+
+.modal__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5) var(--space-3);
+  border-block-end: 1px solid var(--color-line);
+}
+
+.modal__header h2,
+.modal__title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 750px) {
+  .modal__body {
+    padding: var(--space-6);
+  }
+}
+
+/* A modal without a header: the close button floats in the corner. */
+.modal__close,
+.modal > .modal__inner > [data-close]:first-child {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+}
+
+.modal__header .modal__close {
+  position: static;
+}
+
+/* details-modal: a <details> whose panel is a full overlay (header search on phones). */
+details-modal {
+  display: contents;
+}
+
+details-modal > details > summary {
+  list-style: none;
+}
+
+details-modal > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.details-modal__panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-overlay, rgb(16 17 20 / 0.42));
+  animation: bazaar-fade-in var(--duration) var(--ease);
+}
+
+.details-modal__content {
+  padding: var(--space-4) var(--gutter) var(--space-5);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-md);
+  animation: bazaar-slide-down var(--duration-slow) var(--ease);
+}
+
+@keyframes bazaar-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes bazaar-slide-down {
+  from { transform: translateY(-16px); opacity: 0; }
+}
+
+/* Lightbox ----------------------------------------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  background: var(--color-bg);
+  opacity: 0;
+}
+
+.lightbox[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+
+.lightbox::backdrop {
+  background: var(--color-bg, #ffffff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lightbox__track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lightbox__track::-webkit-scrollbar {
+  display: none;
+}
+
+.lightbox__track > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 100%;
+  height: 100%;
+  padding: var(--space-8) var(--space-4);
+  scroll-snap-align: center;
+}
+
+.lightbox__track img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+
+.lightbox__close {
+  position: fixed;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.lightbox__nav {
+  position: fixed;
+  inset-block: 0;
+  z-index: 2;
+  margin-block: auto;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.lightbox__nav--prev { inset-inline-start: var(--space-4); }
+.lightbox__nav--next { inset-inline-end: var(--space-4); }
+
+/* Toasts ------------------------------------------------------------------- */
+.toast-region {
+  position: fixed;
+  inset-block-start: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+  inset-inline: var(--space-4);
+  inset-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+@media (min-width: 750px) {
+  .toast-region {
+    inset-inline: auto var(--space-5);
+    inset-block-end: var(--space-5);
+    align-items: flex-end;
+  }
+}
+
+.toast {
+  --toast-tone: var(--color-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: min(420px, 100%);
+  padding: var(--space-3) var(--space-4);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: bazaar-toast-in var(--duration-slow) var(--ease);
+}
+
+.toast::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--toast-tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--toast-tone) 25%, transparent);
+}
+
+.toast:has(> .icon)::before {
+  display: none;
+}
+
+.toast > .icon {
+  color: var(--toast-tone);
+}
+
+.toast__message {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.toast__action {
+  flex-shrink: 0;
+  color: inherit;
+  font-weight: 600;
+}
+
+.toast__close {
+  flex-shrink: 0;
+  margin-inline: var(--space-1) calc(var(--space-2) * -1);
+  color: inherit;
+  opacity: 0.7;
+}
+
+.toast__close:hover {
+  background: color-mix(in srgb, var(--color-bg) 16%, transparent);
+  opacity: 1;
+}
+
+.toast--success { --toast-tone: #4ade80; }
+.toast--error { --toast-tone: #fb7185; }
+.toast--info { --toast-tone: #93b4ff; }
+
+.toast a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.toast.is-leaving,
+.toast[data-leaving] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+@keyframes bazaar-toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+/* Mega menu panel -----------------------------------------------------------
+   details.nav__item > summary.nav__link + .mega-menu__panel. The panel spans the header
+   (nav items are position: static, the header wrapper is the containing block).
+   A short list without columns uses .nav__item--dropdown with a .nav__dropdown panel. */
+.mega-menu__panel {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: var(--z-header);
+  padding-block: var(--space-6) var(--space-7);
+  border-block-start: 1px solid var(--color-line);
+  background: var(--color-bg);
+  box-shadow: 0 24px 32px -16px rgb(0 0 0 / 0.12);
+  animation: bazaar-panel-in var(--duration-slow) var(--ease);
+}
+
+.mega-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-6);
+}
+
+.mega-menu__grid--promo {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) minmax(280px, 1.4fr);
+}
+
+.mega-menu__heading {
+  display: inline-block;
+  margin-block-end: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+
+.mega-menu__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega-menu__links a {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+
+.mega-menu__links a:hover,
+.mega-menu__links a[aria-current="page"] {
+  color: var(--color-fg);
+}
+
+.mega-menu__promo {
+  position: relative;
+  display: block;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mega-menu__promo img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.mega-menu__promo-text {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+}
+
+.nav__item--dropdown {
+  position: relative;
+}
+
+/* The panel is a sheet of the page, not a floating card: it meets the bar it drops from with a
+   square top, keeps a hairline instead of a heavy shadow, and lets its words answer the pointer
+   the way the menu above does, with a line rather than a fill. */
+.nav__dropdown {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: var(--z-header);
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 1px solid var(--color-line);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+  background: var(--color-bg);
+  box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.35);
+  list-style: none;
+  animation: bazaar-panel-in var(--duration) var(--ease);
+}
+
+.nav__dropdown a {
+  display: block;
+  position: relative;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+
+.nav__dropdown a::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-5);
+  inset-block-end: 5px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform var(--duration) var(--ease);
+}
+
+.nav__dropdown a:hover::after { transform: scaleX(1); }
+
+.nav__dropdown a:hover {
+  background: transparent;
+}
+
+@keyframes bazaar-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Mobile menu (inside a drawer--start) ------------------------------------- */
+.menu-drawer__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-drawer__link,
+.menu-drawer__list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-line);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu-drawer__list summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-drawer__list details[open] > summary .icon {
+  transform: rotate(180deg);
+}
+
+.menu-drawer__list summary .icon {
+  transition: transform var(--duration) var(--ease);
+}
+
+.menu-drawer__sublist {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-3);
+  padding-inline-start: var(--space-4);
+  list-style: none;
+}
+
+.menu-drawer__sublist a {
+  display: block;
+  padding-block: var(--space-2);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.menu-drawer__sublist a:hover,
+.menu-drawer__link[aria-current="page"] {
+  color: var(--color-fg);
+}
+
+.menu-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+/* Sticky buy bar ----------------------------------------------------------- */
+sticky-buy-bar,
+.sticky-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  display: block;
+  padding: var(--space-3) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.06);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition: transform var(--duration-slow) var(--ease), visibility 0s linear var(--duration-slow);
+}
+
+sticky-buy-bar.is-visible,
+sticky-buy-bar[data-visible="true"],
+.sticky-bar.is-visible,
+.sticky-bar[data-visible="true"] {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--duration-slow) var(--ease), visibility 0s;
+}
+
+sticky-buy-bar[data-visible="false"],
+.sticky-bar[data-visible="false"] {
+  transform: translateY(110%);
+  visibility: hidden;
+}
+
+.sticky-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--page-width);
+  margin-inline: auto;
+}
+
+.sticky-bar__media {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.sticky-bar__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sticky-bar__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sticky-bar__title {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sticky-bar__info .price {
+  font-size: var(--text-sm);
+}
+
+.sticky-bar .button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 749.98px) {
+  .sticky-bar__media,
+  .sticky-bar__info .price__compare,
+  .sticky-bar__info .price__save {
+    display: none;
+  }
+
+  .sticky-bar .button {
+    padding-inline: var(--space-5);
+  }
+}
+
+/* Cart lines (drawer and cart page) ---------------------------------------- */
+.cart-line {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-areas: "media info total" "media controls controls" ". error error";
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-line);
+  transition: opacity var(--duration) var(--ease);
+}
+.cart-line:first-child { padding-block-start: 0; }
+.cart-line[aria-busy="true"],
+.cart-line.is-loading { opacity: 0.5; pointer-events: none; }
+.cart-line__media { grid-area: media; align-self: start; display: block; aspect-ratio: var(--card-ratio, 1); border-radius: var(--radius-sm); background: var(--color-surface); overflow: hidden; }
+.cart-line__media img,
+.cart-line__media svg { width: 100%; height: 100%; object-fit: cover; }
+.cart-line__info { grid-area: info; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.cart-line__info .seller-line { font-size: var(--text-xs); }
+.cart-line__title { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; color: inherit; text-decoration: none; }
+.cart-line__title:hover { color: color-mix(in srgb, var(--color-fg) 72%, var(--color-bg)); }
+.cart-line__options { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.cart-line__options div { display: flex; gap: 4px; }
+.cart-line__options dd { margin: 0; color: var(--color-fg); }
+.cart-line__property { font-size: var(--text-xs); color: var(--color-muted); }
+.cart-line__price { font-size: var(--text-xs); }
+.cart-line__price .price__current { font-weight: 400; color: var(--color-muted); }
+.cart-line__discount { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--color-sale); }
+.cart-line__controls { grid-area: controls; display: flex; align-items: center; gap: var(--space-2); }
+.cart-line__remove { color: var(--color-muted); }
+.cart-line__remove:hover { color: var(--color-sale); }
+.cart-line__total { grid-area: total; display: flex; flex-direction: column; align-items: flex-end; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.cart-line__total .price__compare { font-size: var(--text-xs); }
+.cart-line__total-price { font-weight: 600; }
+.cart-line__error { grid-area: error; font-size: var(--text-xs); color: var(--color-sale); }
+.cart-line__error:empty { display: none; }
+
+.cart-totals { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
+.cart-totals__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.cart-totals__row--total { font-size: var(--text-lg); font-weight: 600; }
+.cart-totals__note { font-size: var(--text-xs); color: var(--color-muted); }
+.cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); min-height: 50vh; text-align: center; }
+.cart-empty > .icon { width: 40px; height: 40px; color: var(--color-muted); stroke-width: 1.25; }
+
+/* Free delivery bar: a <progress> drawn as a thin track -------------------- */
+.free-delivery-bar { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
+.free-delivery-bar__text { display: flex; align-items: center; gap: var(--space-2); }
+.free-delivery-bar__text .icon { color: var(--color-muted); }
+.free-delivery-bar__progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 999px; background: var(--color-surface-2); color: var(--color-success); overflow: hidden; appearance: none; }
+.free-delivery-bar__progress::-webkit-progress-bar { border-radius: 999px; background: var(--color-surface-2); }
+.free-delivery-bar__progress::-webkit-progress-value { border-radius: 999px; background: var(--color-success); transition: width 400ms var(--ease); }
+.free-delivery-bar__progress::-moz-progress-bar { border-radius: 999px; background: var(--color-success); }
+.free-delivery-bar--done .free-delivery-bar__text { color: var(--color-success); font-weight: 600; }
+.free-delivery-bar--done .free-delivery-bar__text .icon { color: inherit; }
+
+/* Quick add: the product's own picker, opened in place on the card. */
+.quick-add { display: block; }
+.product-card__quick:has(.quick-add__panel) { display: grid; align-content: end; }
+.quick-add__panel {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25);
+  text-align: start;
+}
+.quick-add__panel .variant-picker { display: grid; gap: var(--space-2); }
+/* The chosen value is written in the dropdown, so a label above each one is a line of height
+   paid twice on every card in the grid. It stays for anyone listening to the page. */
+.quick-add__panel .variant-picker__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.quick-add__panel .variant-picker__select {
+  width: 100%;
+  height: 38px;
+  padding-block: 0;
+  font-size: var(--text-sm);
+}
+/* The same quiet outline as the button that opened it: a card is not the place for a block of
+   solid colour, and the panel is already the thing being looked at. */
+.quick-add__panel .button {
+  min-height: 38px;
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  --button-bg: transparent;
+  --button-fg: var(--color-fg);
+  --button-border: color-mix(in srgb, var(--color-fg) 28%, transparent);
+  --button-hover-bg: var(--btn-hover, var(--color-fg));
+}
+/* Under the pointer it fills like any other button here, because the words turn pale to go on
+   top of that fill: quiet at rest, but not a button with nothing written on it. */
+.quick-add__panel .button:hover {
+  border-color: var(--btn-hover, var(--color-fg));
+  color: var(--btn-hover-fg, var(--color-bg));
+}
+.quick-add__panel .product-form__buttons { display: grid; gap: var(--space-2); }
+/* What it costs and the way to buy it, on one line, in the order the card itself uses. The price
+   takes the room that is left and the button keeps its own width, so a long price pushes nothing
+   off the panel; below that they stack, because two things squeezed onto one line in a card this
+   narrow is worse than two lines. */
+.quick-add__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.quick-add__buy .price { flex: 1 1 auto; min-width: 0; font-size: var(--text-sm); }
+.quick-add__buy .main-product__buy { flex: 0 0 auto; }
+.quick-add__buy .product-form__buttons { display: flex; }
+.quick-add__buy .button { width: auto; }
+/* One way out of a card: the second button belongs on the product's own page. */
+.quick-add__panel [name="checkout_now"],
+.quick-add__panel .main-product__payments { display: none; }

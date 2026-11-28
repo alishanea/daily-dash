@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}" dir="{% render 'direction' %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0E6B3B">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    {%- comment -%}
+      Title and description come from the site's own SEO fields for each page. Nothing is
+      invented here, so a new site never inherits another shop's words.
+    {%- endcomment -%}
+    {%- comment -%}
+      page_title arrives already escaped as a safe string object, so it is turned into plain
+      text before the comparison; otherwise "contains" never matches and the home page reads
+      "Shop | Shop".
+    {%- endcomment -%}
+    {%- liquid
+      assign title_text = page_title | append: ''
+      assign shop_name_text = shop.name | escape
+      if title_text == blank
+        assign title_text = shop_name_text
+      endif
+      # The storefront names these pages in English; the theme names them in the shopper's language.
+      case request.page_type
+        when 'cart'
+          assign title_text = 'cart.page_title' | t
+        when '404'
+          assign title_text = 'errors.not_found' | t
+        when 'search'
+          if search.performed and search.terms != blank
+            assign search_terms_text = search.terms | escape
+            assign title_text = 'search.results_for' | t: terms: search_terms_text
+          else
+            assign title_text = 'search.title' | t
+          endif
+      endcase
+      if template.suffix == 'wishlist'
+        assign title_text = 'wishlist.title' | t
+      endif
+    -%}
+    <title>
+      {{- title_text -}}
+      {%- if current_page != blank and current_page > 1 %}, {{ 'general.page' | t: page: current_page }}{% endif -%}
+      {%- unless title_text contains shop_name_text %} | {{ shop_name_text }}{% endunless -%}
+    </title>
+    {%- if page_description != blank %}
+      <meta name="description" content="{{ page_description | strip_html | escape }}">
+    {%- elsif request.page_type == 'index' and shop.description != blank %}
+      <meta name="description" content="{{ shop.description | strip_html | escape }}">
+    {%- endif %}
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- if settings.favicon %}
+      <link rel="icon" type="image/png" sizes="96x96" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
+      <link rel="icon" type="image/png" sizes="192x192" href="{{ settings.favicon | image_url: width: 192, height: 192 }}">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- endif %}
+
+    {% render 'meta-tags' %}
+
+    {%- liquid
+      assign heading_font = settings.font_heading | default: 'dm_sans_n4'
+      assign heading_weight = settings.font_heading_weight | default: '600'
+      assign heading_shown = heading_font | font_modify: 'weight', heading_weight
+      assign heading_bold = heading_font | font_modify: 'weight', 'bold'
+      assign body_font = settings.font_body | default: 'inter_n4'
+      assign body_medium = body_font | font_modify: 'weight', '500'
+      assign body_bold = body_font | font_modify: 'weight', 'bold'
+      assign body_italic = body_font | font_modify: 'style', 'italic'
+    -%}
+    {%- assign body_font_url = body_font | font_url -%}
+    {%- if body_font_url != blank %}
+      <link rel="preload" href="{{ body_font_url }}" as="font" type="font/woff2" crossorigin>
+    {%- endif %}
+    {%- assign heading_font_url = heading_shown | font_url -%}
+    {%- if heading_font_url != blank %}
+      <link rel="preload" href="{{ heading_font_url }}" as="font" type="font/woff2" crossorigin>
+    {%- endif %}
+    <style>
+      {{ heading_shown | font_face: font_display: 'swap' }}
+      {{ heading_bold | font_face: font_display: 'swap' }}
+      {{ body_font | font_face: font_display: 'swap' }}
+      {{ body_medium | font_face: font_display: 'swap' }}
+      {{ body_bold | font_face: font_display: 'swap' }}
+      {{ body_italic | font_face: font_display: 'swap' }}
+    </style>
+
+    {% render 'css-variables' %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'components.css' | asset_url | stylesheet_tag }}
+    {{ 'overlays.css' | asset_url | stylesheet_tag }}
+
+    {% render 'theme-config' %}
+
+    <script type="module" src="{{ 'theme.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'elements-overlays.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'elements-cart.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'elements-product.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'elements-search.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'elements-ui.js' | asset_url }}"></script>
+
+    {%- if request.page_type == 'product' and product %}
+      <script type="application/ld+json">{{ product | structured_data }}</script>
+    {%- endif %}
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ template.name | handleize }}{% if template.suffix != blank %} template-{{ template.name | handleize }}--{{ template.suffix | handleize }}{% endif %} scheme-{{ settings.color_schemes[0].id | default: 'scheme-1' }}">
+    <a class="skip-link button button--primary" href="#MainContent">{{ 'general.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="main-content" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% sections 'overlay-group' %}
+
+    <toast-region class="toast-region" aria-live="polite" role="status"></toast-region>
+
+    {%- comment -%} DailyDash app bar: a bottom tab bar on phones and in the installed app. {%- endcomment -%}
+    {%- liquid
+      assign p = request.path
+      assign tab = 'home'
+      if p contains '/collections' or p contains '/products'
+        assign tab = 'shop'
+      elsif p contains '/search'
+        assign tab = 'search'
+      elsif p contains '/account'
+        assign tab = 'account'
+      endif
+    -%}
+    <nav class="dd-tabbar" aria-label="App">
+      <a class="dd-tabbar__item{% if tab == 'home' %} is-active{% endif %}" href="{{ routes.root_url }}"{% if tab == 'home' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
+      </a>
+      <button type="button" class="dd-tabbar__item{% if tab == 'shop' %} is-active{% endif %}" data-open="MenuDrawer" aria-controls="MenuDrawer" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Categories</span>
+      </button>
+      <a class="dd-tabbar__item{% if tab == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span>
+      </a>
+      <button type="button" class="dd-tabbar__item dd-tabbar__cart" data-open="CartDrawer" aria-controls="CartDrawer" aria-haspopup="dialog">
+        <span class="dd-tabbar__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><cart-count class="dd-tabbar__count" data-count="{{ cart.item_count }}">{{ cart.item_count }}</cart-count></span><span>Cart</span>
+      </button>
+      <a class="dd-tabbar__item{% if tab == 'account' %} is-active{% endif %}" href="{{ routes.account_url }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span>
+      </a>
+    </nav>
+    <style>
+      .dd-tabbar { display: none; }
+      @media (max-width: 749px), (display-mode: standalone) {
+        body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+        .dd-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255,255,255,.97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid #E3ECE6; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.06); }
+        .dd-tabbar__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 0; border: 0; background: none; color: #6B7280; font: inherit; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .dd-tabbar__item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .dd-tabbar__item.is-active { color: #0E6B3B; }
+        .dd-tabbar__item.is-active svg { fill: rgba(14,107,59,.12); }
+        .dd-tabbar__icon { position: relative; display: inline-flex; }
+        .dd-tabbar__count { position: absolute; top: -6px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #0E6B3B; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+        .dd-tabbar__count[data-count="0"] { display: none; }
+        /* App-style header: the tab bar replaces the menu row and the header cart */
+        .header__navbar { display: none !important; }
+        .header__action--cart { display: none !important; }
+        .toast-region { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+        #dd-floating-cart-bar { display: none !important; }
+        input, select, textarea { font-size: 16px; }
+        .sticky-bar { bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+        /* Compact, app-like page tops */
+        .breadcrumbs, nav.breadcrumbs, [aria-label="Breadcrumb"] { display: none !important; }
+        main h1 { font-size: 1.6rem !important; line-height: 1.15; letter-spacing: -.02em; }
+        .product-card__quick .button, .product-card__quick .dd-product-card__add { padding: 0 12px !important; min-height: 32px !important; font-size: .74rem !important; }
+        .section-footer, footer { padding-bottom: 8px; }
+      }
+    </style>
+
+    {%- comment -%} dd-checkout-flow: Checkout goes through login and the delivery address step. {%- endcomment -%}
+    <script>
+      (function () {
+        var step = '/pages/delivery-address';
+        document.addEventListener('submit', function (e) {
+          var form = e.target;
+          if (!form.matches || !form.matches('.cart-summary__checkout')) return;
+          e.preventDefault();
+          var fd = new FormData(form); fd.delete('checkout');
+          fetch('/cart/update.js', { method: 'POST', body: fd, credentials: 'same-origin' }).finally(function () { location.href = step; });
+        }, true);
+        {%- if customer -%}
+        try { var back = sessionStorage.getItem('dd_after_login'); if (back) { sessionStorage.removeItem('dd_after_login'); if (location.pathname !== back) location.replace(back); } } catch (e) {}
+        {%- endif -%}
+      })();
+    </script>
+    <style>button[name="checkout_now"] { display: none !important; }</style>
+
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-404",
+      "settings": {
+        "show_search": true,
+        "show_links": true,
+        "show_products": true,
+        "products_count": 4,
+        "color_scheme": "scheme-1",
+        "padding_top": 64,
+        "padding_bottom": 72
+      }
+    }
+  },
+  "order": ["main"]
+}

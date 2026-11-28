@@ -1,0 +1,23 @@
+{%- comment -%}
+  Stars with the average and the number of reviews. Prints nothing when there is no value.
+  Parameters:
+  - value (number, required): the average, for example 4.6
+  - count (number, optional): how many reviews; shown in brackets
+  - size (string, optional): 'sm' on cards
+  - scale (number, optional): the top of the scale; default 5
+  Usage: {% render 'rating', value: product.metafields.reviews.rating.value.rating, count: product.metafields.reviews.rating_count.value, size: 'sm' %}
+{%- endcomment -%}
+{%- if value != blank and value > 0 -%}
+  {%- liquid
+    assign top = scale | default: 5
+    assign shown = value | times: 5.0 | divided_by: top | round: 1
+    assign review_count = count | default: 0
+  -%}
+  <div class="rating{% if size == 'sm' %} rating--sm{% endif %}" role="img" aria-label="{{ 'products.rating_label' | t: value: shown, count: review_count | escape }}">
+    <span class="rating__stars" style="--rating: {{ shown }}" aria-hidden="true"></span>
+    <span class="rating__value" aria-hidden="true">{{ shown }}</span>
+    {%- if review_count > 0 -%}
+      <span class="rating__count" aria-hidden="true">({{ review_count }})</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

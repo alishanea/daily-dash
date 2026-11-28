@@ -1,0 +1,336 @@
+{%- comment -%}
+  The cart page. Lines grouped by seller on the start side, the order summary with checkout on
+  the end side (below the lines on phones). <cart-items> changes quantities in place and
+  [data-cart-section="main"] is the block drawn again after each change, so the same block is
+  printed whether the cart is empty or not.
+{%- endcomment -%}
+<div class="section section--main-cart scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width">
+    <cart-items class="main-cart" data-section-id="{{ section.id }}">
+      <p class="visually-hidden" data-cart-status role="status" aria-live="polite"></p>
+
+      <div class="main-cart__content" data-cart-section="main">
+        {%- if cart.item_count > 0 -%}
+          <header class="main-cart__header">
+            <h1 class="main-cart__title" tabindex="-1" data-cart-focus>
+              {{ 'cart.page_title' | t }}
+              <span class="main-cart__count">{{ 'cart.item_count' | t: count: cart.item_count }}</span>
+            </h1>
+            <a class="link link--muted main-cart__back hide-mobile" href="{{ routes.all_products_collection_url }}">
+              {%- render 'icon', name: 'arrow-left', size: 'sm' -%}
+              {{ 'general.continue_shopping' | t }}
+            </a>
+          </header>
+
+          <div class="main-cart__layout">
+            <div class="main-cart__items">
+              {%- if section.settings.show_free_delivery -%}
+                {%- render 'free-delivery-bar' -%}
+              {%- endif -%}
+              {%- render 'cart-groups', id: section.id, heading_tag: 'h2', eager: 4, show_group_subtotal: section.settings.show_group_subtotal -%}
+            </div>
+
+            <aside class="main-cart__summary" aria-labelledby="MainCartSummary-{{ section.id }}">
+              <div class="main-cart__summary-card">
+                <h2 class="main-cart__summary-title" id="MainCartSummary-{{ section.id }}">{{ 'cart.summary' | t }}</h2>
+                {%- render 'cart-summary',
+                  id: section.id,
+                  context: 'page',
+                  show_promo: section.settings.show_promo,
+                  show_payment_icons: section.settings.show_payment_icons
+                -%}
+              </div>
+            </aside>
+          </div>
+
+          {%- comment -%} Phones and tablets: total and checkout stay in reach while the lines scroll. {%- endcomment -%}
+          <div class="main-cart__bar" data-cart-bar data-visible="true">
+            <p class="main-cart__bar-total">
+              <span class="main-cart__bar-label">{{ 'cart.total' | t }}</span>
+              <span class="main-cart__bar-price">{{ cart.total_price | money }}</span>
+            </p>
+            <button type="submit" name="checkout" form="{{ section.id }}-checkout" class="button button--primary main-cart__bar-button">
+              {%- render 'icon', name: 'lock', size: 'sm' -%}
+              <span>{{ 'cart.checkout' | t }}</span>
+            </button>
+          </div>
+        {%- else -%}
+          {%- render 'cart-empty',
+            context: 'page',
+            heading_tag: 'h1',
+            collection: section.settings.empty_collection,
+            limit: section.settings.empty_products_count
+          -%}
+        {%- endif -%}
+      </div>
+    </cart-items>
+  </div>
+</div>
+
+<script type="module" src="{{ 'cart.js' | asset_url }}"></script>
+
+{% stylesheet %}
+.section--main-cart .main-cart {
+  display: block;
+}
+
+.section--main-cart .main-cart__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-block-end: var(--space-6);
+}
+
+.section--main-cart .main-cart__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-3xl);
+}
+
+.section--main-cart .main-cart__title:focus {
+  outline: none;
+}
+
+.section--main-cart .main-cart__count {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.section--main-cart .main-cart__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.section--main-cart .main-cart__layout {
+  display: grid;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.section--main-cart .main-cart__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.section--main-cart .main-cart__items .free-delivery-bar {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.section--main-cart .main-cart__summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.section--main-cart .main-cart__summary-title {
+  font-size: var(--text-xl);
+}
+
+.section--main-cart .main-cart__items {
+  container-type: inline-size;
+}
+
+.section--main-cart .cart-line {
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+}
+
+/* Quantity beside the title only when the lines have room for it. */
+@container (min-width: 620px) {
+  .section--main-cart .cart-line {
+    grid-template-columns: 112px minmax(0, 1fr) auto minmax(96px, auto);
+    grid-template-areas: "media info controls total" "media error error error";
+    align-items: start;
+    column-gap: var(--space-5);
+  }
+
+  .section--main-cart .cart-line__title {
+    font-size: var(--text-md);
+  }
+
+  .section--main-cart .cart-line__total {
+    font-size: var(--text-md);
+  }
+}
+
+.section--main-cart .main-cart__bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-sticky, 40);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--color-line);
+  background: rgb(var(--color-bg-rgb, 255 255 255) / 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.16);
+  transition: transform var(--duration, 200ms) var(--ease, ease), visibility var(--duration, 200ms);
+}
+
+.section--main-cart .main-cart__bar[data-visible="false"] {
+  transform: translateY(110%);
+  visibility: hidden;
+}
+
+.section--main-cart .main-cart__bar-total {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.section--main-cart .main-cart__bar-label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.section--main-cart .main-cart__bar-price {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.section--main-cart .main-cart__bar-button {
+  flex: 0 1 220px;
+  gap: var(--space-2);
+}
+
+.section--main-cart .main-cart__layout {
+  padding-block-end: 72px;
+}
+
+@media (min-width: 990px) {
+  .section--main-cart .main-cart__bar {
+    display: none;
+  }
+
+  .section--main-cart .main-cart__layout {
+    padding-block-end: 0;
+  }
+}
+
+@media (min-width: 750px) {
+  .section--main-cart .cart-summary__continue {
+    display: none;
+  }
+}
+
+@media (min-width: 990px) {
+  .section--main-cart .main-cart__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    gap: var(--space-8);
+  }
+
+  .section--main-cart .main-cart__summary {
+    position: sticky;
+    inset-block-start: calc(var(--header-height, 0px) + var(--space-5));
+  }
+
+  .section--main-cart .main-cart__summary-card {
+    padding: var(--space-6);
+  }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cart",
+  "tag": "section",
+  "class": "section-main-cart",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_group_subtotal",
+      "label": "Show a subtotal for each seller",
+      "info": "When the cart is grouped by seller and has more than one.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_free_delivery",
+      "label": "Show the free delivery bar",
+      "info": "Set the amount in Theme settings, Cart.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_promo",
+      "label": "Show the promotion code field",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Empty cart"
+    },
+    {
+      "type": "collection",
+      "id": "empty_collection",
+      "label": "Suggest products from",
+      "info": "Leave empty to use all products."
+    },
+    {
+      "type": "range",
+      "id": "empty_products_count",
+      "label": "Products to suggest",
+      "min": 0,
+      "max": 8,
+      "step": 4,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ]
+}
+{% endschema %}

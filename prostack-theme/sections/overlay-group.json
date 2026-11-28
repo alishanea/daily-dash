@@ -1,0 +1,18 @@
+{
+  "type": "custom.overlay",
+  "name": "Overlays",
+  "sections": {
+    "cart-drawer": {
+      "type": "cart-drawer",
+      "settings": {
+        "show_free_delivery": true,
+        "show_promo": true,
+        "show_view_cart": true,
+        "show_payment_icons": true,
+        "empty_products_count": 4,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["cart-drawer"]
+}

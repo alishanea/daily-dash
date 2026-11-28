@@ -1,0 +1,27 @@
+{%- comment -%}
+  A friendly message where a list has nothing to show: an icon in a soft circle, a title, a
+  line of help and an optional button.
+
+  Parameters:
+  - icon (string, optional): icon name; default 'search'
+  - title (string, required): already translated and escaped
+  - text (string, optional): already translated and escaped
+  - button_label (string, optional)
+  - button_url (string, optional)
+  - facets_link (boolean, optional): true lets <facet-form> follow the button in place
+  - heading_tag (string, optional): 'h2' (default) or 'h1'
+
+  Usage: {% render 'collection-empty', icon: 'grid', title: t_title, text: t_text %}
+{%- endcomment -%}
+{%- assign empty_tag = heading_tag | default: 'h2' -%}
+{%- assign empty_icon = icon | default: 'search' -%}
+<div class="collection-empty">
+  <span class="collection-empty__icon">{% render 'icon', name: empty_icon, size: 'lg' %}</span>
+  <{{ empty_tag }} class="collection-empty__title h4">{{ title }}</{{ empty_tag }}>
+  {%- if text != blank -%}
+    <p class="collection-empty__text">{{ text }}</p>
+  {%- endif -%}
+  {%- if button_label != blank and button_url != blank -%}
+    <a class="button button--secondary" href="{{ button_url }}"{% if facets_link %} data-facets-link{% endif %}>{{ button_label }}</a>
+  {%- endif -%}
+</div>

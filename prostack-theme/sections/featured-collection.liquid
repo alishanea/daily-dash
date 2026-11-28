@@ -1,0 +1,136 @@
+{%- comment -%}
+  Featured collection: products from one collection as a grid or a slider, with an optional
+  row of tabs (one per extra collection added as a block) so shoppers can switch between them.
+  With no collection chosen it shows the whole shop. "Newest first" sorts by date added.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign main = s.collection | default: collections.all
+  assign t_title = s.heading | escape
+  assign t_sub = s.subheading | escape
+  assign t_eyebrow = s.eyebrow | escape
+  assign tab_count = section.blocks.size
+  assign has_tabs = false
+  if tab_count > 0
+    assign has_tabs = true
+  endif
+  assign view_all_url = ''
+  if s.show_view_all and has_tabs == false
+    assign view_all_url = main.url
+  endif
+  assign t_link = s.view_all_label | escape
+  assign rail_label = t_title | default: main.title
+  assign main_products = main.products
+  if s.sort == 'newest'
+    assign main_products = main.products | sort: 'created_at' | reverse
+  endif
+-%}
+{%- if main_products.size > 0 or has_tabs or request.design_mode -%}
+<div class="section section--featured-collection scheme-{{ s.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ s.padding_top }}px; --section-pb: {{ s.padding_bottom }}px">
+  <div class="page-width stack" style="--stack-gap: var(--space-6)">
+    {% render 'section-heading', title: t_title, subtitle: t_sub, eyebrow: t_eyebrow, link_url: view_all_url, link_label: t_link, align: s.heading_align %}
+
+    {%- if has_tabs -%}
+      <theme-tabs class="tabs tabs--pills featured-collection__tabs">
+        <div class="tabs__list" role="tablist" aria-label="{{ rail_label | escape }}">
+          <button type="button" class="tabs__tab" role="tab" id="FcTab-{{ section.id }}-0" aria-selected="true" aria-controls="FcPanel-{{ section.id }}-0">{{ s.first_tab_label | default: main.title | escape }}</button>
+          {%- for block in section.blocks -%}
+            {%- assign tab_collection = block.settings.collection | default: collections.all -%}
+            <button type="button" class="tabs__tab" role="tab" id="FcTab-{{ section.id }}-{{ forloop.index }}" aria-selected="false" aria-controls="FcPanel-{{ section.id }}-{{ forloop.index }}" tabindex="-1" {{ block.shopify_attributes }}>{{ block.settings.label | default: tab_collection.title | escape }}</button>
+          {%- endfor -%}
+        </div>
+        <div class="tabs__panel featured-collection__panel" role="tabpanel" id="FcPanel-{{ section.id }}-0" aria-labelledby="FcTab-{{ section.id }}-0">
+          {%- if main_products.size > 0 -%}
+            {% render 'home-product-rail', products: main_products, limit: s.products_to_show, layout: s.layout, cols: s.columns, cols_mobile: s.columns_mobile, label: rail_label %}
+            {%- if s.show_view_all -%}<div class="featured-collection__more"><a class="button button--secondary" href="{{ main.url }}">{{ 'sections.featured_collection.view_collection' | t: title: main.title | escape }}</a></div>{%- endif -%}
+          {%- else -%}
+            {% render 'home-placeholder-cards', count: s.columns, cols: s.columns %}
+          {%- endif -%}
+        </div>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign tab_collection = block.settings.collection | default: collections.all
+            assign tab_products = tab_collection.products
+            if s.sort == 'newest'
+              assign tab_products = tab_collection.products | sort: 'created_at' | reverse
+            endif
+            assign tab_label = block.settings.label | default: tab_collection.title | escape
+          -%}
+          <div class="tabs__panel featured-collection__panel" role="tabpanel" id="FcPanel-{{ section.id }}-{{ forloop.index }}" aria-labelledby="FcTab-{{ section.id }}-{{ forloop.index }}" hidden>
+            {%- if tab_products.size > 0 -%}
+              {% render 'home-product-rail', products: tab_products, limit: s.products_to_show, layout: s.layout, cols: s.columns, cols_mobile: s.columns_mobile, label: tab_label, lazy_after: 0 %}
+              {%- if s.show_view_all -%}<div class="featured-collection__more"><a class="button button--secondary" href="{{ tab_collection.url }}">{{ 'sections.featured_collection.view_collection' | t: title: tab_collection.title | escape }}</a></div>{%- endif -%}
+            {%- else -%}
+              <p class="text-muted">{{ 'products.no_products' | t }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </theme-tabs>
+    {%- elsif main_products.size > 0 -%}
+      {% render 'home-product-rail', products: main_products, limit: s.products_to_show, layout: s.layout, cols: s.columns, cols_mobile: s.columns_mobile, label: rail_label %}
+    {%- else -%}
+      {% render 'home-placeholder-cards', count: s.columns, cols: s.columns %}
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+.featured-collection__tabs .tabs__list { margin-block-end: var(--space-5); }
+.featured-collection__panel { display: flex; flex-direction: column; gap: var(--space-6); }
+.featured-collection__panel[hidden] { display: none; }
+.featured-collection__more { display: flex; justify-content: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "tag": "section",
+  "class": "section-featured-collection",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "text", "id": "eyebrow", "label": "Small label above" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured products" },
+    { "type": "text", "id": "subheading", "label": "Text under the heading" },
+    {
+      "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "start",
+      "options": [ { "value": "start", "label": "Start" }, { "value": "center", "label": "Centre" } ]
+    },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty to show products from the whole shop." },
+    {
+      "type": "select", "id": "sort", "label": "Order", "default": "collection",
+      "options": [ { "value": "collection", "label": "As set in the collection" }, { "value": "newest", "label": "Newest first" } ]
+    },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 2, "max": 24, "step": 1, "default": 8 },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "default": "slider",
+      "options": [ { "value": "grid", "label": "Grid" }, { "value": "slider", "label": "Slider" } ]
+    },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 6, "step": 1, "default": 4 },
+    {
+      "type": "select", "id": "columns_mobile", "label": "Columns on phones", "default": "2",
+      "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" } ],
+      "info": "Used by the grid layout."
+    },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show \"View all\" link", "default": true },
+    { "type": "text", "id": "view_all_label", "label": "\"View all\" label", "default": "View all" },
+    { "type": "header", "content": "Tabs" },
+    { "type": "paragraph", "content": "Add a Tab block for each extra collection. Shoppers can then switch between them." },
+    { "type": "text", "id": "first_tab_label", "label": "First tab label", "info": "Defaults to the collection's name." },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Tab label", "info": "Defaults to the collection's name." }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Featured collection" } ]
+}
+{% endschema %}

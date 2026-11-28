@@ -1,0 +1,45 @@
+{%- comment -%}
+  A number field with minus and plus buttons.
+  Parameters:
+  - name (string, optional): the input's name; default 'quantity' ('updates[]' in a cart form)
+  - value (number, optional): default 1
+  - min (number, optional): default 1 (0 in the cart, where 0 removes the line)
+  - max (number, optional): the most a shopper can choose, for example the stock left
+  - line_key (string, optional): the cart line key; sets data-line-key for cart-items
+  - size (string, optional): 'sm' for the cart
+  - title (string, optional): the product's title, for the button labels
+  - id (string, optional): the input's id, so a label can point at it
+  - form (string, optional): the id of the form the input belongs to
+  Usage: {% render 'quantity-input', name: 'updates[]', value: item.quantity, min: 0, line_key: item.key, size: 'sm', title: item.product.title %}
+{%- endcomment -%}
+{%- liquid
+  assign q_name = name | default: 'quantity'
+  assign q_value = value | default: 1
+  assign q_min = min | default: 1
+  if min == 0
+    assign q_min = 0
+  endif
+  assign q_title = title | default: ''
+-%}
+<quantity-input class="quantity{% if size == 'sm' %} quantity--sm{% endif %}"{% if line_key != blank %} data-line-key="{{ line_key }}"{% endif %}>
+  <button type="button" class="quantity__button" name="minus" aria-label="{{ 'accessibility.decrease_quantity' | t: title: q_title | escape }}">
+    {%- render 'icon', name: 'minus', size: 'sm' -%}
+  </button>
+  <input
+    class="quantity__input"
+    type="number"
+    inputmode="numeric"
+    name="{{ q_name }}"
+    value="{{ q_value }}"
+    min="{{ q_min }}"
+    {% if max != blank %}max="{{ max }}"{% endif %}
+    step="1"
+    {% if id != blank %}id="{{ id }}"{% endif %}
+    {% if form != blank %}form="{{ form }}"{% endif %}
+    {% if line_key != blank %}data-line-key="{{ line_key }}"{% endif %}
+    aria-label="{{ 'accessibility.quantity_for' | t: title: q_title | escape }}"
+  >
+  <button type="button" class="quantity__button" name="plus" aria-label="{{ 'accessibility.increase_quantity' | t: title: q_title | escape }}">
+    {%- render 'icon', name: 'plus', size: 'sm' -%}
+  </button>
+</quantity-input>

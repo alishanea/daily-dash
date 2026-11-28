@@ -1,0 +1,107 @@
+{%- comment -%}
+  Trust bar: a quiet row of short promises (delivery, returns, safe payment), each with an icon,
+  a title and a line of text. Two columns on phones, one row on larger screens.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<div class="section section--trust-bar scheme-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" style="--section-pt: {{ section.settings.padding_top }}px; --section-pb: {{ section.settings.padding_bottom }}px">
+  <div class="page-width">
+    <ul class="trust-bar{% if section.settings.boxed %} trust-bar--boxed{% endif %}" role="list" style="--trust-cols: {{ section.blocks.size }}">
+      {%- for block in section.blocks -%}
+        <li class="trust-bar__item" {{ block.shopify_attributes }}>
+          <span class="trust-bar__icon">{% render 'icon', name: block.settings.icon, size: 'lg' %}</span>
+          <div class="trust-bar__text">
+            {%- if block.settings.title != blank -%}<p class="trust-bar__title">{{ block.settings.title | escape }}</p>{%- endif -%}
+            {%- if block.settings.text != blank -%}<p class="trust-bar__body">{{ block.settings.text | escape }}</p>{%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+.trust-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+.trust-bar--boxed { padding: var(--space-5); border-radius: var(--radius); background: var(--color-surface); }
+@media (min-width: 990px) {
+  .trust-bar { grid-template-columns: repeat(var(--trust-cols, 4), minmax(0, 1fr)); gap: var(--space-5); }
+  .trust-bar--boxed { padding: var(--space-6) var(--space-7); }
+  .trust-bar__item + .trust-bar__item { border-inline-start: 1px solid var(--color-line); padding-inline-start: var(--space-5); }
+}
+.trust-bar__item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+@media (min-width: 750px) { .trust-bar__item { flex-direction: row; gap: var(--space-3); } }
+.trust-bar__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));
+  color: var(--color-accent);
+}
+.trust-bar--boxed .trust-bar__icon { background: var(--color-bg); }
+.trust-bar__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-block-start: 2px; }
+.trust-bar__title { font-weight: 600; font-size: var(--text-sm); line-height: 1.35; }
+.trust-bar__body { font-size: var(--text-sm); line-height: 1.45; color: var(--color-muted); }
+@media (min-width: 750px) { .trust-bar__title { font-size: var(--text-md); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "tag": "section",
+  "class": "section-trust-bar",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "boxed", "label": "Show on a tinted panel", "default": true },
+    { "type": "range", "id": "padding_top", "label": "Space above", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 16 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "truck",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "return", "label": "Returns" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "tag", "label": "Price tag" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "store", "label": "Shop" },
+            { "value": "star", "label": "Star" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "check", "label": "Tick" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Add a promise" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Explain it in a few words." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust bar",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "truck", "title": "Fast delivery", "text": "Tracked to your door" } },
+        { "type": "item", "settings": { "icon": "return", "title": "Easy returns", "text": "Change of mind is fine" } },
+        { "type": "item", "settings": { "icon": "lock", "title": "Secure payment", "text": "Your details stay safe" } },
+        { "type": "item", "settings": { "icon": "store", "title": "Independent sellers", "text": "Every shop is checked" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

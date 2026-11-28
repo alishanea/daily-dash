@@ -1,0 +1,165 @@
+{%- comment -%}
+  Prints the routes, settings and translated strings the JavaScript reads, once per page, as
+  <script type="application/json" id="theme-config">. theme.js turns it into window.Theme.
+  Placeholders in strings keep the Liquid form "{{ count }}" so the JavaScript fills them the
+  same way the t filter does; plural strings are printed as { "one": ..., "other": ... }.
+  Parameters: none.
+  Usage: {% render 'theme-config' %} (in the head, before the scripts).
+{%- endcomment -%}
+{%- liquid
+  # Placeholders the t filter leaves in place: it fills the count slot with this very text.
+  assign ph_count = '{' | append: '{ count }' | append: '}'
+  assign ph_title = '{' | append: '{ title }' | append: '}'
+  assign ph_terms = '{' | append: '{ terms }' | append: '}'
+  assign ph_amount = '{' | append: '{ amount }' | append: '}'
+  assign ph_percent = '{' | append: '{ percent }' | append: '}'
+  assign ph_price = '{' | append: '{ price }' | append: '}'
+  assign ph_seller = '{' | append: '{ seller }' | append: '}'
+  assign ph_index = '{' | append: '{ index }' | append: '}'
+  assign ph_label = '{' | append: '{ label }' | append: '}'
+
+  assign root = routes.root_url | default: '/'
+  assign free_delivery = settings.free_delivery_amount | default: 0 | times: 100 | round
+  assign marketplace_on = false
+  if marketplace.enabled
+    assign marketplace_on = true
+  endif
+-%}
+<script type="application/json" id="theme-config">
+{
+  "routes": {
+    "root": {{ root | json }},
+    "cart": {{ routes.cart_url | json }},
+    "cart_add": {{ routes.cart_add_url | json }},
+    "cart_change": {{ routes.cart_change_url | json }},
+    "cart_update": {{ routes.cart_update_url | json }},
+    "search": {{ routes.search_url | json }},
+    "predictive_search": {{ routes.predictive_search_url | json }},
+    "sellers": {{ routes.sellers_url | default: marketplace.sellers_url | json }},
+    "product_recommendations": {{ routes.product_recommendations_url | json }},
+    "collections": {{ routes.collections_url | json }},
+    "all_products": {{ routes.all_products_collection_url | json }},
+    "account": {{ routes.account_url | json }},
+    "account_login": {{ routes.account_login_url | json }}
+  },
+  "settings": {
+    "cartType": {{ settings.cart_type | default: 'drawer' | json }},
+    "moneyFormat": {{ shop.money_format | json }},
+    "moneyWithCurrencyFormat": {{ shop.money_with_currency_format | json }},
+    "currency": {{ cart.currency.iso_code | default: shop.currency | json }},
+    "locale": {{ request.locale.iso_code | json }},
+    "direction": {% capture dir %}{% render 'direction' %}{% endcapture %}{{ dir | strip | json }},
+    "marketplace": {{ marketplace_on | json }},
+    "showSellerOnCards": {{ settings.seller_show_on_cards | json }},
+    "groupCartBySeller": {{ settings.seller_group_cart | json }},
+    "predictiveSearch": {{ settings.predictive_search | json }},
+    "predictiveShowSellers": {{ settings.predictive_show_sellers | json }},
+    "predictiveShowPrice": {{ settings.predictive_show_price | json }},
+    "cardShowQuickAdd": {{ settings.card_show_quick_add | json }},
+    "cardShowWishlist": {{ settings.card_show_wishlist | json }},
+    "freeDeliveryThreshold": {{ free_delivery | json }},
+    "pageType": {{ request.page_type | json }},
+    "designMode": {{ request.design_mode | default: false | json }}
+  },
+  "strings": {
+    "general": {
+      "close": {{ 'general.close' | t | json }},
+      "open": {{ 'general.open' | t | json }},
+      "loading": {{ 'general.loading' | t | json }},
+      "previous": {{ 'general.previous' | t | json }},
+      "next": {{ 'general.next' | t | json }},
+      "view_all": {{ 'general.view_all' | t | json }},
+      "show_more": {{ 'general.show_more' | t | json }},
+      "show_less": {{ 'general.show_less' | t | json }},
+      "read_more": {{ 'general.read_more' | t | json }},
+      "read_less": {{ 'general.read_less' | t | json }},
+      "remove": {{ 'general.remove' | t | json }},
+      "copy_link": {{ 'general.copy_link' | t | json }},
+      "link_copied": {{ 'general.link_copied' | t | json }},
+      "show_password": {{ 'general.show_password' | t | json }},
+      "hide_password": {{ 'general.hide_password' | t | json }},
+      "days": {{ 'general.days' | t | json }},
+      "hours": {{ 'general.hours' | t | json }},
+      "minutes": {{ 'general.minutes' | t | json }},
+      "seconds": {{ 'general.seconds' | t | json }},
+      "expired": {{ 'general.expired' | t | json }}
+    },
+    "accessibility": {
+      "cart_count": {
+        "one": {{ 'accessibility.cart_count.one' | t: count: ph_count | json }},
+        "other": {{ 'accessibility.cart_count.other' | t: count: ph_count | json }}
+      },
+      "previous_slide": {{ 'accessibility.previous_slide' | t | json }},
+      "next_slide": {{ 'accessibility.next_slide' | t | json }},
+      "go_to_slide": {{ 'accessibility.go_to_slide' | t: index: ph_index | json }},
+      "notifications": {{ 'accessibility.notifications' | t | json }},
+      "decrease_quantity": {{ 'accessibility.decrease_quantity' | t: title: ph_title | json }},
+      "increase_quantity": {{ 'accessibility.increase_quantity' | t: title: ph_title | json }},
+      "remove_item": {{ 'accessibility.remove_item' | t: title: ph_title | json }},
+      "loading": {{ 'accessibility.loading' | t | json }}
+    },
+    "products": {
+      "sold_out": {{ 'products.sold_out' | t | json }},
+      "sale": {{ 'products.sale' | t | json }},
+      "add_to_cart": {{ 'products.add_to_cart' | t | json }},
+      "adding": {{ 'products.adding' | t | json }},
+      "added": {{ 'products.added' | t | json }},
+      "unavailable": {{ 'products.unavailable' | t | json }},
+      "choose_options": {{ 'products.choose_options' | t | json }},
+      "from_price": {{ 'products.from_price' | t: price: ph_price | json }},
+      "save_amount": {{ 'products.save_amount' | t: amount: ph_amount | json }},
+      "save_percent": {{ 'products.save_percent' | t: percent: ph_percent | json }},
+      "by_seller": {{ 'products.by_seller' | t: seller: ph_seller | json }},
+      "sold_by": {{ 'products.sold_by' | t | json }},
+      "only_left": {
+        "one": {{ 'products.only_left.one' | t: count: ph_count | json }},
+        "other": {{ 'products.only_left.other' | t: count: ph_count | json }}
+      }
+    },
+    "cart": {
+      "added": {{ 'cart.added' | t | json }},
+      "updated": {{ 'cart.updated' | t | json }},
+      "item_removed": {{ 'cart.item_removed' | t | json }},
+      "error": {{ 'cart.error' | t | json }},
+      "empty": {{ 'cart.empty' | t | json }},
+      "view_cart": {{ 'cart.view_cart' | t | json }},
+      "checkout": {{ 'cart.checkout' | t | json }},
+      "item_count": {
+        "one": {{ 'cart.item_count.one' | t: count: ph_count | json }},
+        "other": {{ 'cart.item_count.other' | t: count: ph_count | json }}
+      },
+      "free_delivery_remaining": {{ 'cart.free_delivery_remaining' | t: amount: ph_amount | json }},
+      "free_delivery_reached": {{ 'cart.free_delivery_reached' | t | json }}
+    },
+    "search": {
+      "no_results": {{ 'search.no_results' | t: terms: ph_terms | json }},
+      "view_all": {{ 'search.view_all' | t: terms: ph_terms | json }},
+      "products": {{ 'search.products' | t | json }},
+      "collections": {{ 'search.collections' | t | json }},
+      "pages": {{ 'search.pages' | t | json }},
+      "sellers": {{ 'search.sellers' | t | json }},
+      "suggestions": {{ 'search.suggestions' | t | json }}
+    },
+    "filters": {
+      "remove_filter": {{ 'filters.remove_filter' | t: label: ph_label | json }},
+      "products_count": {
+        "one": {{ 'filters.products_count.one' | t: count: ph_count | json }},
+        "other": {{ 'filters.products_count.other' | t: count: ph_count | json }}
+      }
+    },
+    "wishlist": {
+      "add": {{ 'wishlist.add' | t: title: ph_title | json }},
+      "remove": {{ 'wishlist.remove' | t: title: ph_title | json }},
+      "added": {{ 'wishlist.added' | t | json }},
+      "removed": {{ 'wishlist.removed' | t | json }},
+      "empty": {{ 'wishlist.empty' | t | json }}
+    },
+    "errors": {
+      "generic": {{ 'errors.generic' | t | json }},
+      "network": {{ 'errors.network' | t | json }},
+      "sold_out": {{ 'errors.sold_out' | t | json }},
+      "quantity_limit": {{ 'errors.quantity_limit' | t: count: ph_count | json }}
+    }
+  }
+}
+</script>

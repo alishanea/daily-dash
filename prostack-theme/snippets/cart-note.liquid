@@ -1,0 +1,51 @@
+{%- comment -%}
+  The order note, folded away until the shopper wants it (open when a note is already saved).
+  assets/cart.js saves it as the shopper types; without scripts it goes with the checkout form
+  through the form attribute.
+  Parameters:
+  - id (string, required): unique on the page, for example 'CartDrawer'
+  - form (string, required): the id of the checkout form the note belongs to
+  Usage: {% render 'cart-note', id: 'CartDrawer', form: 'CartDrawer-checkout' %}
+{%- endcomment -%}
+{%- assign note_id = id | default: 'Cart' | append: '-note' -%}
+<details class="cart-note" data-key="{{ note_id }}"{% if cart.note != blank %} open{% endif %}>
+  <summary class="cart-note__summary">
+    {%- render 'icon', name: 'chat', size: 'sm' -%}
+    <span>{{ 'cart.note' | t }}</span>
+    {%- render 'icon', name: 'chevron-down', size: 'sm', class: 'cart-note__chevron' -%}
+  </summary>
+  <div class="field cart-note__field">
+    <label class="visually-hidden" for="{{ note_id }}-input">{{ 'cart.note_label' | t }}</label>
+    <textarea
+      class="field__input cart-note__input"
+      id="{{ note_id }}-input"
+      name="note"
+      rows="3"
+      maxlength="5000"
+      {% if form != blank %}form="{{ form }}"{% endif %}
+      placeholder="{{ 'cart.note_help' | t | escape }}"
+      data-cart-note
+      data-msg-saved="{{ 'cart.note_saved' | t | escape }}"
+    >{{ cart.note | escape }}</textarea>
+    <p class="field__help cart-note__status" data-cart-note-status aria-live="polite"></p>
+  </div>
+</details>
+
+{% stylesheet %}
+.cart-note__field {
+  padding-block: var(--space-1) var(--space-2);
+}
+
+.cart-note__input {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.cart-note__status:empty {
+  display: none;
+}
+
+.cart-note__status {
+  color: var(--color-success);
+}
+{% endstylesheet %}

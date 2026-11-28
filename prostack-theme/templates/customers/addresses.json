@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-addresses",
+      "settings": {
+        "show_company": false,
+        "show_phone": true,
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,11 @@
+{%- comment -%}
+  Prints "rtl" or "ltr" for the current language. The platform does not say which way a
+  language reads, so the theme decides from the first part of request.locale.iso_code.
+  Parameters: none.
+  Usage: <html lang="{{ request.locale.iso_code }}" dir="{% render 'direction' %}">
+{%- endcomment -%}
+{%- assign language_code = request.locale.iso_code | default: 'en' | downcase | split: '-' | first -%}
+{%- case language_code -%}
+  {%- when 'ar', 'he', 'fa', 'ur', 'ps', 'ckb', 'yi', 'dv' -%}rtl
+  {%- else -%}ltr
+{%- endcase -%}

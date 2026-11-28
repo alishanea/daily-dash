@@ -40,7 +40,7 @@ It works like quick-commerce apps such as Blinkit, but at town level, with local
 |---|---|---|
 | Purpose | What customers use **today** | The **future** in-house platform (PRD v1.0) |
 | Where | Hosted on ProStack (`alishan.2-24-130-10.sslip.io`) | Runs locally (`npm run dev`) |
-| Code in this repo | `prostack-theme/` | `src/`, `public/`, `assets/` |
+| Code in this repo | Removed (DailyDash now runs on its own code) | `src/`, `public/`, `assets/` |
 | Status | Live, in use | Working prototype, not deployed |
 
 **A** got us live quickly on a hosted commerce platform. **B** is the long-term platform with our own merchant, rider and admin tools (see section 6).
@@ -188,7 +188,7 @@ To run it: `npm install`, then `npm run dev`, then open http://localhost:3000. T
 |---|---|
 | Live store | https://alishan.2-24-130-10.sslip.io |
 | Store admin | ProStack admin (store `alishan`); the theme is edited in Website → Themes → Code |
-| Theme source (copy) | `prostack-theme/` in this repo. It must be re-exported after edits in ProStack. |
+| Website source | `src/` in this repo. The old ProStack theme copy was removed; it is still in the git history (commit 1e64429). |
 | Platform MVP source | `src/` in this repo |
 | Partner introduction doc | https://claude.ai/artifact/7PQCB11gP1vQV7r887RzPA |
 | Repository | https://github.com/alishanea/daily-dash |

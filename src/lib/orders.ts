@@ -133,7 +133,7 @@ export function validateCheckout(db: DB, merchantId: string, lines: CartLineInpu
 }
 
 /** Creates the order once per idempotency key (PRD §7.4, acceptance: no duplicates on retry). */
-export function createOrder(db: DB, user: User, input: { merchantId: string; lines: CartLineInput[]; addressId: string; paymentMethod: "COD" | "ONLINE"; idempotencyKey: string }) {
+export function createOrder(db: DB, user: User, input: { merchantId: string; lines: CartLineInput[]; addressId: string; paymentMethod: "COD" | "ONLINE"; idempotencyKey: string; note?: string }) {
   const existing = db.orders.find((o) => o.idempotencyKey === input.idempotencyKey && o.customerId === user.id);
   if (existing) return { order: existing, duplicate: true };
 
@@ -153,6 +153,7 @@ export function createOrder(db: DB, user: User, input: { merchantId: string; lin
     addressSnapshot: { ...v.address }, priceSnapshot: v.price, externalOrderId: null, erpAckAt: null,
     integrationState: "not_sent", idempotencyKey: input.idempotencyKey,
     deliveryOtp: String(crypto.randomInt(1000, 10000)), settlementStatus: "unsettled", createdAt: t, updatedAt: t,
+    note: input.note?.trim().slice(0, 500) || undefined,
   };
   db.orders.push(order);
   db.statusEvents.push({ id: uid("ev"), orderId: id, fromStatus: null, toStatus: "PENDING_VALIDATION", actorId: user.id, source: "customer", timestamp: t });

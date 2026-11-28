@@ -1,0 +1,1945 @@
+{
+ "merchants": [
+  {
+   "id": "m1",
+   "slug": "day2day-supermarket",
+   "name": "Day2Day Supermarket",
+   "type": "supermarket",
+   "group": "groceries"
+  },
+  {
+   "id": "m2",
+   "slug": "maakkus-grillex",
+   "name": "Maakku's Grillex",
+   "type": "restaurant",
+   "group": "food"
+  }
+ ],
+ "collections": [
+  {
+   "handle": "fruits-vegetables",
+   "title": "Fruits & Vegetables",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 0,
+   "image": "/img/c/fruits-vegetables.webp"
+  },
+  {
+   "handle": "dairy-eggs",
+   "title": "Dairy & Eggs",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 1,
+   "image": "/img/c/dairy-eggs.webp"
+  },
+  {
+   "handle": "rice-staples",
+   "title": "Rice & Staples",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 2,
+   "image": "/img/c/rice-staples.webp"
+  },
+  {
+   "handle": "oils-masala",
+   "title": "Oils & Masala",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 3,
+   "image": "/img/c/oils-masala.webp"
+  },
+  {
+   "handle": "tea-coffee",
+   "title": "Tea & Coffee",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 4,
+   "image": "/img/c/tea-coffee.webp"
+  },
+  {
+   "handle": "bakery-snacks",
+   "title": "Bakery & Snacks",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 5,
+   "image": "/img/c/bakery-snacks.webp"
+  },
+  {
+   "handle": "home-personal-care",
+   "title": "Home & Personal Care",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": 6,
+   "image": "/img/c/home-personal-care.webp"
+  },
+  {
+   "handle": "alfahams-shawaya",
+   "title": "Alfahams & Shawaya",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 0,
+   "image": "/img/c/alfahams-shawaya.webp"
+  },
+  {
+   "handle": "mandhi-rice-specials",
+   "title": "Mandhi Rice Specials",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 1,
+   "image": "/img/c/mandhi-rice-specials.webp"
+  },
+  {
+   "handle": "shawarma",
+   "title": "Shawarma",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 2,
+   "image": "/img/c/shawarma.webp"
+  },
+  {
+   "handle": "signature-platters",
+   "title": "Signature Platters",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 3,
+   "image": "/img/c/signature-platters.webp"
+  },
+  {
+   "handle": "burgers-wraps-pasta",
+   "title": "Burgers, Wraps & Pasta",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 4,
+   "image": "/img/c/burgers-wraps-pasta.webp"
+  },
+  {
+   "handle": "quick-bites-sides",
+   "title": "Quick Bites & Sides",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 5,
+   "image": "/img/c/quick-bites-sides.webp"
+  },
+  {
+   "handle": "chilled-beverages",
+   "title": "Chilled Beverages",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 6,
+   "image": "/img/c/chilled-beverages.webp"
+  },
+  {
+   "handle": "hot-beverages",
+   "title": "Hot Beverages",
+   "group": "food",
+   "merchantId": "m2",
+   "order": 7,
+   "image": "/img/c/hot-beverages.webp"
+  },
+  {
+   "handle": "day2day-supermarket",
+   "title": "Day2Day Supermarket",
+   "group": "groceries",
+   "merchantId": "m1",
+   "order": -1,
+   "image": "/img/c/day2day-supermarket.webp",
+   "parent": true
+  },
+  {
+   "handle": "maakkus-grillex",
+   "title": "Maakku's Grillex",
+   "group": "food",
+   "merchantId": "m2",
+   "order": -1,
+   "image": "/img/c/maakkus-grillex.webp",
+   "parent": true
+  },
+  {
+   "handle": "all",
+   "title": "All Products",
+   "group": null,
+   "merchantId": null,
+   "order": -1,
+   "image": "/img/c/all.webp",
+   "parent": true
+  }
+ ],
+ "products": [
+  {
+   "handle": "black-coffee-tea",
+   "title": "Black Coffee / Black Tea",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/black-coffee-tea.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 3,
+   "variants": [
+    {
+     "id": "black-coffee-tea",
+     "label": "",
+     "price": 10.0,
+     "mrp": 10.0
+    }
+   ]
+  },
+  {
+   "handle": "tea",
+   "title": "Tea",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/tea.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 41,
+   "variants": [
+    {
+     "id": "tea",
+     "label": "",
+     "price": 12.0,
+     "mrp": 12.0
+    }
+   ]
+  },
+  {
+   "handle": "mint-tea",
+   "title": "Mint Tea",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/mint-tea.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 32,
+   "variants": [
+    {
+     "id": "mint-tea",
+     "label": "",
+     "price": 12.0,
+     "mrp": 12.0
+    }
+   ]
+  },
+  {
+   "handle": "lemon-tea",
+   "title": "Lemon Tea",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/lemon-tea.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 26,
+   "variants": [
+    {
+     "id": "lemon-tea",
+     "label": "",
+     "price": 15.0,
+     "mrp": 15.0
+    }
+   ]
+  },
+  {
+   "handle": "coffee-bru",
+   "title": "Coffee (Bru)",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/coffee-bru.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 9,
+   "variants": [
+    {
+     "id": "coffee-bru",
+     "label": "",
+     "price": 20.0,
+     "mrp": 20.0
+    }
+   ]
+  },
+  {
+   "handle": "horlicks-boost",
+   "title": "Horlicks / Boost",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/horlicks-boost.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "hot-beverages"
+   ],
+   "rank": 22,
+   "variants": [
+    {
+     "id": "horlicks-boost",
+     "label": "",
+     "price": 25.0,
+     "mrp": 25.0
+    }
+   ]
+  },
+  {
+   "handle": "lemon-juice",
+   "title": "Lemon Juice",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/lemon-juice.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 25,
+   "variants": [
+    {
+     "id": "lemon-juice",
+     "label": "",
+     "price": 20.0,
+     "mrp": 20.0
+    }
+   ]
+  },
+  {
+   "handle": "pineapple-lemon",
+   "title": "Pineapple Lemon",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/pineapple-lemon.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 37,
+   "variants": [
+    {
+     "id": "pineapple-lemon",
+     "label": "",
+     "price": 25.0,
+     "mrp": 25.0
+    }
+   ]
+  },
+  {
+   "handle": "grape-lemon",
+   "title": "Grape Lemon",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/grape-lemon.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 19,
+   "variants": [
+    {
+     "id": "grape-lemon",
+     "label": "",
+     "price": 25.0,
+     "mrp": 25.0
+    }
+   ]
+  },
+  {
+   "handle": "mint-lime",
+   "title": "Mint Lime",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/mint-lime.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 31,
+   "variants": [
+    {
+     "id": "mint-lime",
+     "label": "",
+     "price": 30.0,
+     "mrp": 30.0
+    }
+   ]
+  },
+  {
+   "handle": "grape-juice",
+   "title": "Grape Juice",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/grape-juice.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 18,
+   "variants": [
+    {
+     "id": "grape-juice",
+     "label": "",
+     "price": 50.0,
+     "mrp": 50.0
+    }
+   ]
+  },
+  {
+   "handle": "pineapple-juice",
+   "title": "Pineapple Juice",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/pineapple-juice.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 36,
+   "variants": [
+    {
+     "id": "pineapple-juice",
+     "label": "",
+     "price": 60.0,
+     "mrp": 60.0
+    }
+   ]
+  },
+  {
+   "handle": "watermelon-orange-juice",
+   "title": "Watermelon / Orange Juice",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/watermelon-orange-juice.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 45,
+   "variants": [
+    {
+     "id": "watermelon-orange-juice",
+     "label": "",
+     "price": 60.0,
+     "mrp": 60.0
+    }
+   ]
+  },
+  {
+   "handle": "cold-coffee",
+   "title": "Cold Coffee",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/cold-coffee.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 10,
+   "variants": [
+    {
+     "id": "cold-coffee",
+     "label": "",
+     "price": 80.0,
+     "mrp": 80.0
+    }
+   ]
+  },
+  {
+   "handle": "shakes",
+   "title": "Shakes (All Flavours)",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/shakes.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "chilled-beverages"
+   ],
+   "rank": 38,
+   "variants": [
+    {
+     "id": "shakes",
+     "label": "",
+     "price": 90.0,
+     "mrp": 90.0
+    }
+   ]
+  },
+  {
+   "handle": "spicy-french-fries",
+   "title": "Spicy French Fries",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/spicy-french-fries.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 40,
+   "variants": [
+    {
+     "id": "spicy-french-fries",
+     "label": "",
+     "price": 90.0,
+     "mrp": 90.0
+    }
+   ]
+  },
+  {
+   "handle": "chicken-nuggets",
+   "title": "Chicken Nuggets",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/chicken-nuggets.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 7,
+   "variants": [
+    {
+     "id": "chicken-nuggets",
+     "label": "",
+     "price": 90.0,
+     "mrp": 90.0
+    }
+   ]
+  },
+  {
+   "handle": "chicken-popcorn",
+   "title": "Chicken Popcorn",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/chicken-popcorn.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 8,
+   "variants": [
+    {
+     "id": "chicken-popcorn",
+     "label": "",
+     "price": 100.0,
+     "mrp": 100.0
+    }
+   ]
+  },
+  {
+   "handle": "french-fries",
+   "title": "French Fries",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/french-fries.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 17,
+   "variants": [
+    {
+     "id": "french-fries",
+     "label": "",
+     "price": 80.0,
+     "mrp": 80.0
+    }
+   ]
+  },
+  {
+   "handle": "dynamite-chicken",
+   "title": "Dynamite Chicken",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/dynamite-chicken.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 15,
+   "variants": [
+    {
+     "id": "dynamite-chicken",
+     "label": "",
+     "price": 180.0,
+     "mrp": 180.0
+    }
+   ]
+  },
+  {
+   "handle": "chicken-loaded-fries",
+   "title": "Chicken Loaded Fries",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/chicken-loaded-fries.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 6,
+   "variants": [
+    {
+     "id": "chicken-loaded-fries",
+     "label": "",
+     "price": 180.0,
+     "mrp": 180.0
+    }
+   ]
+  },
+  {
+   "handle": "chicken-cheesy-loaded-fries",
+   "title": "Chicken Cheesy Loaded Fries",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/chicken-cheesy-loaded-fries.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "quick-bites-sides"
+   ],
+   "rank": 5,
+   "variants": [
+    {
+     "id": "chicken-cheesy-loaded-fries",
+     "label": "",
+     "price": 230.0,
+     "mrp": 230.0
+    }
+   ]
+  },
+  {
+   "handle": "veg-wrap",
+   "title": "Veg Wrap",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/veg-wrap.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 44,
+   "variants": [
+    {
+     "id": "veg-wrap",
+     "label": "",
+     "price": 100.0,
+     "mrp": 100.0
+    }
+   ]
+  },
+  {
+   "handle": "mac-n-cheese-veg",
+   "title": "Mac 'N Cheese (Veg)",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/mac-n-cheese-veg.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 27,
+   "variants": [
+    {
+     "id": "mac-n-cheese-veg",
+     "label": "",
+     "price": 200.0,
+     "mrp": 200.0
+    }
+   ]
+  },
+  {
+   "handle": "mac-n-cheese-chicken",
+   "title": "Mac 'N Cheese Chicken",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/mac-n-cheese-chicken.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 28,
+   "variants": [
+    {
+     "id": "mac-n-cheese-chicken",
+     "label": "",
+     "price": 240.0,
+     "mrp": 240.0
+    }
+   ]
+  },
+  {
+   "handle": "pasta-fusion-chicken",
+   "title": "Pasta Fusion Chicken",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/pasta-fusion-chicken.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 33,
+   "variants": [
+    {
+     "id": "pasta-fusion-chicken",
+     "label": "",
+     "price": 240.0,
+     "mrp": 240.0
+    }
+   ]
+  },
+  {
+   "handle": "veg-burger",
+   "title": "Veg Burger",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/veg-burger.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 43,
+   "variants": [
+    {
+     "id": "veg-burger",
+     "label": "",
+     "price": 100.0,
+     "mrp": 100.0
+    }
+   ]
+  },
+  {
+   "handle": "chicken-burger",
+   "title": "Chicken Burger",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/chicken-burger.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 4,
+   "variants": [
+    {
+     "id": "chicken-burger",
+     "label": "",
+     "price": 120.0,
+     "mrp": 120.0
+    }
+   ]
+  },
+  {
+   "handle": "crispy-chicken-burger",
+   "title": "Crispy Chicken Burger",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/crispy-chicken-burger.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 13,
+   "variants": [
+    {
+     "id": "crispy-chicken-burger",
+     "label": "",
+     "price": 150.0,
+     "mrp": 150.0
+    }
+   ]
+  },
+  {
+   "handle": "double-cheese-burger",
+   "title": "Double Cheese Burger",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "",
+   "images": [
+    "/img/p/double-cheese-burger.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "burgers-wraps-pasta"
+   ],
+   "rank": 14,
+   "variants": [
+    {
+     "id": "double-cheese-burger",
+     "label": "",
+     "price": 190.0,
+     "mrp": 190.0
+    }
+   ]
+  },
+  {
+   "handle": "mini-platter",
+   "title": "Mini Platter (Serves 3)",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Any 3 quarters, French fries, 3 bread and a 500 ml cola.",
+   "images": [
+    "/img/p/mini-platter.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "signature-platters"
+   ],
+   "rank": 30,
+   "variants": [
+    {
+     "id": "mini-platter",
+     "label": "",
+     "price": 520.0,
+     "mrp": 520.0
+    }
+   ]
+  },
+  {
+   "handle": "family-platter",
+   "title": "Family Platter (Serves 5)",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "5 quarters (BBQ, Peri-Peri, Kanthari, Honey Chilli, Creamy Garlic), 1 French fries, 5 bread and a 750 ml cola.",
+   "images": [
+    "/img/p/family-platter.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "signature-platters"
+   ],
+   "rank": 16,
+   "variants": [
+    {
+     "id": "family-platter",
+     "label": "",
+     "price": 790.0,
+     "mrp": 790.0
+    }
+   ]
+  },
+  {
+   "handle": "mexican-shawarma",
+   "title": "Mexican Shawarma",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Chicken shawarma with Mexican spices.",
+   "images": [
+    "/img/p/mexican-shawarma.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "shawarma"
+   ],
+   "rank": 29,
+   "variants": [
+    {
+     "id": "mexican-shawarma",
+     "label": "",
+     "price": 120.0,
+     "mrp": 120.0
+    }
+   ]
+  },
+  {
+   "handle": "turkish-shawarma",
+   "title": "Turkish Shawarma",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Turkish-style chicken shawarma.",
+   "images": [
+    "/img/p/turkish-shawarma.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "shawarma"
+   ],
+   "rank": 42,
+   "variants": [
+    {
+     "id": "turkish-shawarma",
+     "label": "",
+     "price": 130.0,
+     "mrp": 130.0
+    }
+   ]
+  },
+  {
+   "handle": "arabic-shawarma",
+   "title": "Arabic Shawarma",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Classic Arabic-style chicken shawarma.",
+   "images": [
+    "/img/p/arabic-shawarma.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "shawarma"
+   ],
+   "rank": 1,
+   "variants": [
+    {
+     "id": "arabic-shawarma",
+     "label": "",
+     "price": 100.0,
+     "mrp": 100.0
+    }
+   ]
+  },
+  {
+   "handle": "creamy-garlic-mandhi",
+   "title": "Creamy Garlic Mandhi",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/creamy-garlic-mandhi.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "mandhi-rice-specials"
+   ],
+   "rank": 12,
+   "variants": [
+    {
+     "id": "creamy-garlic-mandhi--quarter",
+     "label": "Quarter",
+     "price": 240.0,
+     "mrp": 240.0
+    },
+    {
+     "id": "creamy-garlic-mandhi--half",
+     "label": "Half",
+     "price": 480.0,
+     "mrp": 480.0
+    },
+    {
+     "id": "creamy-garlic-mandhi--full",
+     "label": "Full",
+     "price": 960.0,
+     "mrp": 960.0
+    }
+   ]
+  },
+  {
+   "handle": "honey-chilli-mandhi",
+   "title": "Honey Chilli Mandhi",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/honey-chilli-mandhi.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "mandhi-rice-specials"
+   ],
+   "rank": 21,
+   "variants": [
+    {
+     "id": "honey-chilli-mandhi--quarter",
+     "label": "Quarter",
+     "price": 230.0,
+     "mrp": 230.0
+    },
+    {
+     "id": "honey-chilli-mandhi--half",
+     "label": "Half",
+     "price": 460.0,
+     "mrp": 460.0
+    },
+    {
+     "id": "honey-chilli-mandhi--full",
+     "label": "Full",
+     "price": 920.0,
+     "mrp": 920.0
+    }
+   ]
+  },
+  {
+   "handle": "peri-peri-mandhi",
+   "title": "Peri-Peri Mandhi",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/peri-peri-mandhi.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "mandhi-rice-specials"
+   ],
+   "rank": 35,
+   "variants": [
+    {
+     "id": "peri-peri-mandhi--quarter",
+     "label": "Quarter",
+     "price": 220.0,
+     "mrp": 220.0
+    },
+    {
+     "id": "peri-peri-mandhi--half",
+     "label": "Half",
+     "price": 440.0,
+     "mrp": 440.0
+    },
+    {
+     "id": "peri-peri-mandhi--full",
+     "label": "Full",
+     "price": 880.0,
+     "mrp": 880.0
+    }
+   ]
+  },
+  {
+   "handle": "kanthari-mandhi",
+   "title": "Kanthari Mandhi",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/kanthari-mandhi.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "mandhi-rice-specials"
+   ],
+   "rank": 24,
+   "variants": [
+    {
+     "id": "kanthari-mandhi--quarter",
+     "label": "Quarter",
+     "price": 220.0,
+     "mrp": 220.0
+    },
+    {
+     "id": "kanthari-mandhi--half",
+     "label": "Half",
+     "price": 440.0,
+     "mrp": 440.0
+    },
+    {
+     "id": "kanthari-mandhi--full",
+     "label": "Full",
+     "price": 880.0,
+     "mrp": 880.0
+    }
+   ]
+  },
+  {
+   "handle": "alfahm-mandhi",
+   "title": "Alfahm Mandhi",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/alfahm-mandhi.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "mandhi-rice-specials"
+   ],
+   "rank": 0,
+   "variants": [
+    {
+     "id": "alfahm-mandhi--quarter",
+     "label": "Quarter",
+     "price": 200.0,
+     "mrp": 200.0
+    },
+    {
+     "id": "alfahm-mandhi--half",
+     "label": "Half",
+     "price": 400.0,
+     "mrp": 400.0
+    },
+    {
+     "id": "alfahm-mandhi--full",
+     "label": "Full",
+     "price": 800.0,
+     "mrp": 800.0
+    }
+   ]
+  },
+  {
+   "handle": "creamy-garlic-alfaham",
+   "title": "Creamy Garlic Alfaham",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/creamy-garlic-alfaham.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 11,
+   "variants": [
+    {
+     "id": "creamy-garlic-alfaham--quarter",
+     "label": "Quarter",
+     "price": 170.0,
+     "mrp": 170.0
+    },
+    {
+     "id": "creamy-garlic-alfaham--half",
+     "label": "Half",
+     "price": 300.0,
+     "mrp": 300.0
+    },
+    {
+     "id": "creamy-garlic-alfaham--full",
+     "label": "Full",
+     "price": 560.0,
+     "mrp": 560.0
+    }
+   ]
+  },
+  {
+   "handle": "honey-chilli-alfaham",
+   "title": "Honey Chilli Alfaham",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/honey-chilli-alfaham.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 20,
+   "variants": [
+    {
+     "id": "honey-chilli-alfaham--quarter",
+     "label": "Quarter",
+     "price": 160.0,
+     "mrp": 160.0
+    },
+    {
+     "id": "honey-chilli-alfaham--half",
+     "label": "Half",
+     "price": 290.0,
+     "mrp": 290.0
+    },
+    {
+     "id": "honey-chilli-alfaham--full",
+     "label": "Full",
+     "price": 540.0,
+     "mrp": 540.0
+    }
+   ]
+  },
+  {
+   "handle": "shawaya",
+   "title": "Shawaya",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/shawaya.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 39,
+   "variants": [
+    {
+     "id": "shawaya--quarter",
+     "label": "Quarter",
+     "price": 140.0,
+     "mrp": 140.0
+    },
+    {
+     "id": "shawaya--half",
+     "label": "Half",
+     "price": 270.0,
+     "mrp": 270.0
+    },
+    {
+     "id": "shawaya--full",
+     "label": "Full",
+     "price": 520.0,
+     "mrp": 520.0
+    }
+   ]
+  },
+  {
+   "handle": "peri-peri-alfaham",
+   "title": "Peri-Peri Alfaham",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/peri-peri-alfaham.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 34,
+   "variants": [
+    {
+     "id": "peri-peri-alfaham--quarter",
+     "label": "Quarter",
+     "price": 150.0,
+     "mrp": 150.0
+    },
+    {
+     "id": "peri-peri-alfaham--half",
+     "label": "Half",
+     "price": 280.0,
+     "mrp": 280.0
+    },
+    {
+     "id": "peri-peri-alfaham--full",
+     "label": "Full",
+     "price": 530.0,
+     "mrp": 530.0
+    }
+   ]
+  },
+  {
+   "handle": "kanthari-alfaham",
+   "title": "Kanthari Alfaham",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/kanthari-alfaham.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 23,
+   "variants": [
+    {
+     "id": "kanthari-alfaham--quarter",
+     "label": "Quarter",
+     "price": 140.0,
+     "mrp": 140.0
+    },
+    {
+     "id": "kanthari-alfaham--half",
+     "label": "Half",
+     "price": 270.0,
+     "mrp": 270.0
+    },
+    {
+     "id": "kanthari-alfaham--full",
+     "label": "Full",
+     "price": 500.0,
+     "mrp": 500.0
+    }
+   ]
+  },
+  {
+   "handle": "bbq-alfaham",
+   "title": "BBQ Alfaham",
+   "merchantId": "m2",
+   "type": "Food",
+   "description": "Served with rumali roti or kuboos, green salad and mayonnaise.",
+   "images": [
+    "/img/p/bbq-alfaham.webp"
+   ],
+   "tags": [
+    "food"
+   ],
+   "collections": [
+    "alfahams-shawaya"
+   ],
+   "rank": 2,
+   "variants": [
+    {
+     "id": "bbq-alfaham--quarter",
+     "label": "Quarter",
+     "price": 130.0,
+     "mrp": 130.0
+    },
+    {
+     "id": "bbq-alfaham--half",
+     "label": "Half",
+     "price": 260.0,
+     "mrp": 260.0
+    },
+    {
+     "id": "bbq-alfaham--full",
+     "label": "Full",
+     "price": 490.0,
+     "mrp": 490.0
+    }
+   ]
+  },
+  {
+   "handle": "toothpaste-150-g",
+   "title": "Toothpaste 150 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Fluoride toothpaste.",
+   "images": [
+    "/img/p/toothpaste-150-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "care"
+   ],
+   "collections": [
+    "home-personal-care"
+   ],
+   "rank": 64,
+   "variants": [
+    {
+     "id": "toothpaste-150-g",
+     "label": "",
+     "price": 95.0,
+     "mrp": 99.0
+    }
+   ]
+  },
+  {
+   "handle": "detergent-powder-1-kg",
+   "title": "Detergent Powder 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Laundry detergent powder.",
+   "images": [
+    "/img/p/detergent-powder-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "care"
+   ],
+   "collections": [
+    "home-personal-care"
+   ],
+   "rank": 63,
+   "variants": [
+    {
+     "id": "detergent-powder-1-kg",
+     "label": "",
+     "price": 120.0,
+     "mrp": 130.0
+    }
+   ]
+  },
+  {
+   "handle": "bath-soap-pack-of-4",
+   "title": "Bath Soap (Pack of 4)",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Everyday bath soap.",
+   "images": [
+    "/img/p/bath-soap-pack-of-4.webp"
+   ],
+   "tags": [
+    "sample",
+    "care"
+   ],
+   "collections": [
+    "home-personal-care"
+   ],
+   "rank": 62,
+   "variants": [
+    {
+     "id": "bath-soap-pack-of-4",
+     "label": "",
+     "price": 160.0,
+     "mrp": 180.0
+    }
+   ]
+  },
+  {
+   "handle": "marie-biscuits-250-g",
+   "title": "Marie Biscuits 250 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Classic tea-time biscuits.",
+   "images": [
+    "/img/p/marie-biscuits-250-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "snacks"
+   ],
+   "collections": [
+    "bakery-snacks"
+   ],
+   "rank": 61,
+   "variants": [
+    {
+     "id": "marie-biscuits-250-g",
+     "label": "",
+     "price": 30.0,
+     "mrp": 32.0
+    }
+   ]
+  },
+  {
+   "handle": "sandwich-bread-400-g",
+   "title": "Sandwich Bread 400 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Soft white sandwich bread.",
+   "images": [
+    "/img/p/sandwich-bread-400-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "bakery"
+   ],
+   "collections": [
+    "bakery-snacks"
+   ],
+   "rank": 60,
+   "variants": [
+    {
+     "id": "sandwich-bread-400-g",
+     "label": "",
+     "price": 45.0,
+     "mrp": 45.0
+    }
+   ]
+  },
+  {
+   "handle": "potatoes-1-kg",
+   "title": "Potatoes 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Fresh potatoes.",
+   "images": [
+    "/img/p/potatoes-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "fresh"
+   ],
+   "collections": [
+    "fruits-vegetables"
+   ],
+   "rank": 59,
+   "variants": [
+    {
+     "id": "potatoes-1-kg",
+     "label": "",
+     "price": 38.0,
+     "mrp": 40.0
+    }
+   ]
+  },
+  {
+   "handle": "onions-1-kg",
+   "title": "Onions 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Red onions.",
+   "images": [
+    "/img/p/onions-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "fresh"
+   ],
+   "collections": [
+    "fruits-vegetables"
+   ],
+   "rank": 58,
+   "variants": [
+    {
+     "id": "onions-1-kg",
+     "label": "",
+     "price": 42.0,
+     "mrp": 45.0
+    }
+   ]
+  },
+  {
+   "handle": "tomatoes-1-kg",
+   "title": "Tomatoes 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Fresh red tomatoes.",
+   "images": [
+    "/img/p/tomatoes-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "fresh"
+   ],
+   "collections": [
+    "fruits-vegetables"
+   ],
+   "rank": 57,
+   "variants": [
+    {
+     "id": "tomatoes-1-kg",
+     "label": "",
+     "price": 36.0,
+     "mrp": 40.0
+    }
+   ]
+  },
+  {
+   "handle": "nendran-banana-1-kg",
+   "title": "Nendran Banana 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Kerala nendran bananas.",
+   "images": [
+    "/img/p/nendran-banana-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "fresh"
+   ],
+   "collections": [
+    "fruits-vegetables"
+   ],
+   "rank": 56,
+   "variants": [
+    {
+     "id": "nendran-banana-1-kg",
+     "label": "",
+     "price": 68.0,
+     "mrp": 75.0
+    }
+   ]
+  },
+  {
+   "handle": "curd-400-g",
+   "title": "Curd 400 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Thick set curd.",
+   "images": [
+    "/img/p/curd-400-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "dairy"
+   ],
+   "collections": [
+    "dairy-eggs"
+   ],
+   "rank": 55,
+   "variants": [
+    {
+     "id": "curd-400-g",
+     "label": "",
+     "price": 35.0,
+     "mrp": 35.0
+    }
+   ]
+  },
+  {
+   "handle": "farm-eggs-12-pcs",
+   "title": "Farm Eggs (12 pcs)",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Fresh white eggs.",
+   "images": [
+    "/img/p/farm-eggs-12-pcs.webp"
+   ],
+   "tags": [
+    "sample",
+    "dairy"
+   ],
+   "collections": [
+    "dairy-eggs"
+   ],
+   "rank": 54,
+   "variants": [
+    {
+     "id": "farm-eggs-12-pcs",
+     "label": "",
+     "price": 84.0,
+     "mrp": 90.0
+    }
+   ]
+  },
+  {
+   "handle": "toned-milk-500-ml",
+   "title": "Toned Milk 500 ml",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Fresh toned milk.",
+   "images": [
+    "/img/p/toned-milk-500-ml.webp"
+   ],
+   "tags": [
+    "sample",
+    "dairy"
+   ],
+   "collections": [
+    "dairy-eggs"
+   ],
+   "rank": 53,
+   "variants": [
+    {
+     "id": "toned-milk-500-ml",
+     "label": "",
+     "price": 27.0,
+     "mrp": 27.0
+    }
+   ]
+  },
+  {
+   "handle": "instant-coffee-50-g",
+   "title": "Instant Coffee 50 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Instant coffee jar.",
+   "images": [
+    "/img/p/instant-coffee-50-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "tea-coffee"
+   ],
+   "rank": 52,
+   "variants": [
+    {
+     "id": "instant-coffee-50-g",
+     "label": "",
+     "price": 175.0,
+     "mrp": 185.0
+    }
+   ]
+  },
+  {
+   "handle": "tea-powder-250-g",
+   "title": "Tea Powder 250 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Strong CTC tea dust.",
+   "images": [
+    "/img/p/tea-powder-250-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "tea-coffee"
+   ],
+   "rank": 51,
+   "variants": [
+    {
+     "id": "tea-powder-250-g",
+     "label": "",
+     "price": 140.0,
+     "mrp": 150.0
+    }
+   ]
+  },
+  {
+   "handle": "sambar-powder-200-g",
+   "title": "Sambar Powder 200 g",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Kerala-style sambar masala.",
+   "images": [
+    "/img/p/sambar-powder-200-g.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "oils-masala"
+   ],
+   "rank": 50,
+   "variants": [
+    {
+     "id": "sambar-powder-200-g",
+     "label": "",
+     "price": 62.0,
+     "mrp": 65.0
+    }
+   ]
+  },
+  {
+   "handle": "coconut-oil-1-l",
+   "title": "Coconut Oil 1 L",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Pure coconut oil.",
+   "images": [
+    "/img/p/coconut-oil-1-l.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "oils-masala"
+   ],
+   "rank": 49,
+   "variants": [
+    {
+     "id": "coconut-oil-1-l",
+     "label": "",
+     "price": 210.0,
+     "mrp": 230.0
+    }
+   ]
+  },
+  {
+   "handle": "sugar-1-kg",
+   "title": "Sugar 1 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Refined white sugar.",
+   "images": [
+    "/img/p/sugar-1-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "rice-staples"
+   ],
+   "rank": 48,
+   "variants": [
+    {
+     "id": "sugar-1-kg",
+     "label": "",
+     "price": 48.0,
+     "mrp": 50.0
+    }
+   ]
+  },
+  {
+   "handle": "whole-wheat-atta-5-kg",
+   "title": "Whole Wheat Atta 5 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Stone-ground whole wheat flour.",
+   "images": [
+    "/img/p/whole-wheat-atta-5-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "rice-staples"
+   ],
+   "rank": 47,
+   "variants": [
+    {
+     "id": "whole-wheat-atta-5-kg",
+     "label": "",
+     "price": 245.0,
+     "mrp": 260.0
+    }
+   ]
+  },
+  {
+   "handle": "matta-rice-5-kg",
+   "title": "Matta Rice 5 kg",
+   "merchantId": "m1",
+   "type": "Grocery",
+   "description": "Kerala matta (rose) rice, parboiled.",
+   "images": [
+    "/img/p/matta-rice-5-kg.webp"
+   ],
+   "tags": [
+    "sample",
+    "grocery"
+   ],
+   "collections": [
+    "rice-staples"
+   ],
+   "rank": 46,
+   "variants": [
+    {
+     "id": "matta-rice-5-kg",
+     "label": "",
+     "price": 285.0,
+     "mrp": 310.0
+    }
+   ]
+  }
+ ]
+}

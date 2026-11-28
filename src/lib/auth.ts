@@ -55,7 +55,7 @@ export async function requestOtp(phoneRaw: string) {
   return { sent: true, devCode: showDevCode ? code : undefined };
 }
 
-export async function verifyOtp(phoneRaw: string, code: string, name?: string) {
+export async function verifyOtp(phoneRaw: string, code: string, name?: string, email?: string) {
   const phone = normPhone(phoneRaw);
   const user = await tx((db) => {
     const o = db.otps.find((x) => x.phone === phone);
@@ -66,7 +66,7 @@ export async function verifyOtp(phoneRaw: string, code: string, name?: string) {
     db.otps = db.otps.filter((x) => x !== o);
     let u = db.users.find((x) => x.phone === phone);
     if (!u) {
-      u = { id: uid("u"), phone, name: name?.trim() || "Customer", role: "customer", status: "active", createdAt: nowIso() };
+      u = { id: uid("u"), phone, name: name?.trim() || "Customer", role: "customer", status: "active", createdAt: nowIso(), email: email?.trim() || undefined };
       db.users.push(u);
       audit(db, u.id, "customer.signup", "user", u.id);
     }

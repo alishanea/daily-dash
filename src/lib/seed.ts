@@ -1,45 +1,43 @@
 import type { DB, Product, Inventory, Category } from "./types";
+import catalog from "@/data/catalog.json";
 
 const now = () => new Date().toISOString();
 
 // Kelakam, Kannur approx. coordinates
 const KELAKAM = { lat: 11.9089, lng: 75.8017 };
+const START_STOCK = 100;
 
-function cat(id: string, merchantId: string, name: string, displayOrder: number): Category {
-  return { id, merchantId, name, displayOrder };
-}
-
-function prod(
-  id: string, merchantId: string, sku: string, name: string, categoryId: string, unit: string,
-  price: number, mrp: number, image: string, taxRatePct = 0, description = "",
-): Product {
-  return {
-    id, merchantId, externalProductId: `ERP-${sku}`, sku, name, description, categoryId, unit,
-    image, price, mrp, taxRatePct, status: "active",
-  };
-}
-
+/** Seed built from the real DailyDash catalogue (src/data/catalog.json). */
 export function buildSeed(): DB {
   const t = now();
-  const products: Product[] = [
-    prod("p1", "m1", "RICE5", "Matta Rice", "c1", "5 kg", 285, 310, "/images/products/prod_rice.jpg", 0, "Kerala matta rice, parboiled."),
-    prod("p2", "m1", "MILK05", "Toned Milk", "c2", "500 ml", 27, 27, "/images/products/prod_milk.jpg", 0),
-    prod("p3", "m1", "EGG12", "Farm Eggs", "c2", "12 pcs", 84, 90, "/images/products/prod_eggs.jpg", 0),
-    prod("p4", "m1", "BAN1", "Nendran Banana", "c3", "1 kg", 68, 75, "/images/products/prod_bananas.jpg", 0),
-    prod("p5", "m1", "TOM1", "Tomatoes", "c3", "1 kg", 36, 40, "/images/products/prod_tomatoes.jpg", 0),
-    prod("p6", "m1", "CHK1", "Fresh Chicken (curry cut)", "c4", "1 kg", 220, 240, "/images/products/prod_chicken.jpg", 0),
-    prod("p7", "m1", "ATTA5", "Whole Wheat Atta", "c1", "5 kg", 245, 260, "/images/cat_grocery.jpg", 5),
-    prod("p8", "m1", "OIL1", "Coconut Oil", "c1", "1 L", 210, 230, "/images/cat_supermarkets.jpg", 5),
-    prod("p9", "m2", "PAR2", "Kerala Parotta", "c5", "2 pcs", 30, 30, "/images/products/prod_parotta.jpg", 5, "Flaky layered parotta."),
-    prod("p10", "m2", "BCURRY", "Beef Curry", "c6", "1 plate", 140, 140, "/images/cat_restaurants.jpg", 5),
-    prod("p11", "m2", "CHKBIR", "Chicken Biriyani", "c7", "1 plate", 170, 170, "/images/products/prod_chicken.jpg", 5, "Thalassery-style dum biriyani."),
-    prod("p12", "m2", "FISHFRY", "Fish Fry", "c6", "1 pc", 120, 120, "/images/cat_meat_fish.jpg", 5),
-    prod("p13", "m2", "CAKE", "Plum Cake Slice", "c8", "1 slice", 60, 60, "/images/products/prod_cake.jpg", 5),
-  ];
-  const stock: Record<string, number> = { p1: 40, p2: 60, p3: 25, p4: 18, p5: 4, p6: 10, p7: 0, p8: 22, p9: 200, p10: 30, p11: 25, p12: 15, p13: 12 };
+
+  const categories: Category[] = catalog.collections
+    .filter((c) => !("parent" in c && c.parent) && c.merchantId)
+    .map((c) => ({ id: c.handle, merchantId: c.merchantId as string, name: c.title, displayOrder: c.order }));
+
+  const products: Product[] = catalog.products.flatMap((p) =>
+    p.variants.map((v) => ({
+      id: v.id,
+      merchantId: p.merchantId,
+      externalProductId: `SKU-${v.id}`,
+      handle: p.handle,
+      variantLabel: v.label || undefined,
+      sku: v.id.toUpperCase(),
+      name: p.title,
+      description: p.description,
+      categoryId: p.collections[0] ?? "",
+      unit: v.label,
+      image: p.images[0] ?? "",
+      price: v.price,
+      mrp: v.mrp,
+      // Prices include GST. Restaurant food 5%; groceries vary by item (CA to confirm).
+      taxRatePct: p.merchantId === "m2" ? 5 : 0,
+      status: "active" as const,
+    })),
+  );
+
   const inventory: Inventory[] = products.map((p) => ({
-    productId: p.id, merchantId: p.merchantId, availableQuantity: stock[p.id],
-    stockStatus: stock[p.id] === 0 ? "out_of_stock" : stock[p.id] < 5 ? "low" : "in_stock",
+    productId: p.id, merchantId: p.merchantId, availableQuantity: START_STOCK, stockStatus: "in_stock",
     sourceUpdatedAt: t, syncedAt: t,
   }));
 
@@ -47,55 +45,55 @@ export function buildSeed(): DB {
     seq: 1000,
     users: [
       { id: "u-admin", phone: "9000000001", name: "DailyDash Admin", role: "admin", status: "active", createdAt: t },
-      { id: "u-m1", phone: "9000000002", name: "Kelakam Supermarket Ops", role: "merchant_manager", status: "active", merchantId: "m1", createdAt: t },
-      { id: "u-m2", phone: "9000000003", name: "Malabar Kitchen Ops", role: "merchant_manager", status: "active", merchantId: "m2", createdAt: t },
+      { id: "u-m1", phone: "9000000002", name: "Day2Day Supermarket Ops", role: "merchant_manager", status: "active", merchantId: "m1", createdAt: t },
+      { id: "u-m2", phone: "9000000003", name: "Maakku's Grillex Ops", role: "merchant_manager", status: "active", merchantId: "m2", createdAt: t },
       { id: "u-r1", phone: "9000000004", name: "Rider Arun", role: "rider", status: "active", createdAt: t },
       { id: "u-r2", phone: "9000000005", name: "Rider Fasil", role: "rider", status: "active", createdAt: t },
       { id: "u-c1", phone: "9000000006", name: "Demo Customer", role: "customer", status: "active", createdAt: t },
     ],
     addresses: [
-      { id: "a1", userId: "u-c1", label: "Home", address: "Near Bus Stand, Kelakam, Kannur 670674", coordinates: { lat: 11.9125, lng: 75.8090 }, deliveryInstructions: "Call on arrival", isDefault: true },
+      {
+        id: "a1", userId: "u-c1", label: "Home", name: "Demo Customer", phone: "+919000000006", house: "Near Bus Stand",
+        area: "Kelakam", city: "Kelakam", pin: "670674", state: "Kerala",
+        address: "Near Bus Stand, Kelakam, Kelakam 670674, Kerala", coordinates: { lat: 11.9125, lng: 75.809 },
+        deliveryInstructions: "", isDefault: true,
+      },
     ],
-    zones: [{ id: "z1", name: "Kelakam & nearby", center: KELAKAM, radiusKm: 8, active: true }],
+    // No delivery-area restriction is shown to customers; the zone is wide.
+    zones: [{ id: "z1", name: "DailyDash delivery area", center: KELAKAM, radiusKm: 500, active: true }],
     merchants: [
       {
-        id: "m1", name: "Kelakam Supermarket", type: "supermarket", address: "Main Road, Kelakam",
+        id: "m1", name: "Day2Day Supermarket", type: "supermarket", address: "Kelakam, Kannur, Kerala",
         coordinates: KELAKAM, hours: { open: "00:00", close: "23:59" }, status: "active", pausedByAdmin: false,
-        serviceZoneId: "z1", minOrderValue: 99, responseWindowMin: 5, commissionRatePct: 2, stockBufferQty: 1,
-        image: "/images/cat_supermarkets.jpg",
+        serviceZoneId: "z1", minOrderValue: 0, responseWindowMin: 5, commissionRatePct: 2, stockBufferQty: 0,
+        image: "/img/c/day2day-supermarket.webp",
       },
       {
-        id: "m2", name: "Malabar Kitchen", type: "restaurant", address: "Iritty Road, Kelakam",
-        coordinates: { lat: 11.9050, lng: 75.7975 }, hours: { open: "00:00", close: "23:59" }, status: "active", pausedByAdmin: false,
-        serviceZoneId: "z1", minOrderValue: 79, responseWindowMin: 5, commissionRatePct: 2, stockBufferQty: 0,
-        image: "/images/cat_restaurants.jpg",
+        id: "m2", name: "Maakku's Grillex", type: "restaurant", address: "Kelakam, Kannur, Kerala",
+        coordinates: { lat: 11.905, lng: 75.7975 }, hours: { open: "00:00", close: "23:59" }, status: "active", pausedByAdmin: false,
+        serviceZoneId: "z1", minOrderValue: 0, responseWindowMin: 5, commissionRatePct: 2, stockBufferQty: 0,
+        image: "/img/c/maakkus-grillex.webp",
       },
     ],
     integrations: [
       {
-        id: "i1", merchantId: "m1", vendor: "Prostack (pending vendor API access)", version: "unknown", mode: "api_polling",
-        status: "healthy", secretReference: "ERP_M1_API_KEY", lastSuccessAt: t, lastSyncAttemptAt: t, staleAfterMin: 30,
-        supportsOrderInjection: true,
+        id: "i1", merchantId: "m1", vendor: "Day2Day billing (pending vendor API access)", version: "unknown", mode: "csv_fallback",
+        status: "healthy", secretReference: "ERP_M1_API_KEY", lastSuccessAt: t, lastSyncAttemptAt: t, staleAfterMin: 365 * 24 * 60,
+        supportsOrderInjection: false,
       },
       {
-        id: "i2", merchantId: "m2", vendor: "Restaurant POS (unknown)", version: "unknown", mode: "csv_fallback",
-        status: "healthy", secretReference: "", lastSuccessAt: t, lastSyncAttemptAt: t, staleAfterMin: 24 * 60,
+        id: "i2", merchantId: "m2", vendor: "Grillex POS (unknown)", version: "unknown", mode: "csv_fallback",
+        status: "healthy", secretReference: "", lastSuccessAt: t, lastSyncAttemptAt: t, staleAfterMin: 365 * 24 * 60,
         supportsOrderInjection: false,
       },
     ],
-    categories: [
-      cat("c1", "m1", "Staples & Oils", 1), cat("c2", "m1", "Dairy & Eggs", 2), cat("c3", "m1", "Fruits & Vegetables", 3),
-      cat("c4", "m1", "Meat & Fish", 4), cat("c5", "m2", "Breads", 1), cat("c6", "m2", "Curries & Fry", 2),
-      cat("c7", "m2", "Biriyani", 3), cat("c8", "m2", "Desserts", 4),
-    ],
+    categories,
     products,
     inventory,
     pricing: {
-      slabs: [
-        { minKm: 0, maxKm: 2, fee: 20 }, { minKm: 2, maxKm: 4, fee: 30 },
-        { minKm: 4, maxKm: 6, fee: 40 }, { minKm: 6, maxKm: 8, fee: 50 },
-      ],
-      maxDistanceKm: 8, platformFee: 5, surgeLevels: [0, 5, 10], activeSurge: 0, surgeCap: 10,
+      // Delivery is included in the product price: no delivery, platform or surge fee for customers.
+      slabs: [{ minKm: 0, maxKm: 1000, fee: 0 }],
+      maxDistanceKm: 1000, platformFee: 0, surgeLevels: [0], activeSurge: 0, surgeCap: 0,
       riderBasePayout: 20, riderPerKm: 5, gatewayFeePct: 2, roadDistanceFactor: 1.3, updatedAt: t,
     },
     orders: [], orderItems: [], statusEvents: [], deliveries: [],

@@ -42,18 +42,33 @@ export function useApi<T>(url: string | null, pollMs?: number) {
   return { data, error, loading, reload: load };
 }
 
-// ---------- Single-merchant cart (PRD §5.2) ----------
-export interface CartLine { productId: string; name: string; unit: string; price: number; mrp: number; image: string; quantity: number; maxQty: number }
-export interface Cart { merchantId: string | null; merchantName: string | null; lines: CartLine[] }
+// ---------- Cart (items from several shops; one order per shop at checkout) ----------
+export interface CartLine {
+  productId: string; // variant id
+  handle: string;
+  title: string;
+  variant: string;
+  merchantId: string;
+  merchantName: string;
+  price: number;
+  mrp: number;
+  image: string;
+  quantity: number;
+  maxQty: number;
+}
+export interface Cart { lines: CartLine[]; note: string }
 
-const KEY = "dd_cart_v1";
-const empty: Cart = { merchantId: null, merchantName: null, lines: [] };
+const KEY = "dd_cart_v2";
+const empty: Cart = { lines: [], note: "" };
 let cache: Cart | null = null;
 const listeners = new Set<() => void>();
 
 function readCart(): Cart {
   if (cache) return cache;
-  try { cache = JSON.parse(localStorage.getItem(KEY) || "null") ?? empty; } catch { cache = empty; }
+  try {
+    const c = JSON.parse(localStorage.getItem(KEY) || "null");
+    cache = c && Array.isArray(c.lines) ? { lines: c.lines, note: c.note ?? "" } : empty;
+  } catch { cache = empty; }
   return cache!;
 }
 function writeCart(c: Cart) {
@@ -62,29 +77,32 @@ function writeCart(c: Cart) {
   listeners.forEach((l) => l());
 }
 
+if (typeof window !== "undefined") {
+  // Keep tabs in sync.
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { cache = null; listeners.forEach((l) => l()); } });
+}
+
 export const cartStore = {
   get: readCart,
   subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); },
-  /** Returns "conflict" when the item belongs to a different merchant than the current cart. */
-  add(merchant: { id: string; name: string }, p: Omit<CartLine, "quantity">): "ok" | "conflict" {
+  add(p: Omit<CartLine, "quantity">, qty = 1) {
     const c = readCart();
-    if (c.merchantId && c.merchantId !== merchant.id && c.lines.length) return "conflict";
     const lines = [...c.lines];
     const i = lines.findIndex((l) => l.productId === p.productId);
-    if (i >= 0) lines[i] = { ...lines[i], ...p, quantity: Math.min(lines[i].quantity + 1, p.maxQty) };
-    else lines.push({ ...p, quantity: 1 });
-    writeCart({ merchantId: merchant.id, merchantName: merchant.name, lines });
-    return "ok";
+    if (i >= 0) lines[i] = { ...lines[i], ...p, quantity: Math.min(lines[i].quantity + qty, p.maxQty) };
+    else lines.push({ ...p, quantity: Math.min(qty, p.maxQty) });
+    writeCart({ ...c, lines });
   },
   setQty(productId: string, q: number) {
     const c = readCart();
-    const lines = c.lines.map((l) => (l.productId === productId ? { ...l, quantity: q } : l)).filter((l) => l.quantity > 0);
-    writeCart(lines.length ? { ...c, lines } : empty);
+    const lines = c.lines.map((l) => (l.productId === productId ? { ...l, quantity: Math.min(q, l.maxQty) } : l)).filter((l) => l.quantity > 0);
+    writeCart({ ...c, lines });
   },
   updatePrice(productId: string, price: number) {
     const c = readCart();
     writeCart({ ...c, lines: c.lines.map((l) => (l.productId === productId ? { ...l, price } : l)) });
   },
+  setNote(note: string) { writeCart({ ...readCart(), note: note.slice(0, 500) }); },
   clear() { writeCart(empty); },
 };
 
@@ -92,7 +110,10 @@ export function useCart() {
   return useSyncExternalStore(cartStore.subscribe, cartStore.get, () => empty);
 }
 
-export const inr = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+export const cartCount = (c: Cart) => c.lines.reduce((s, l) => s + l.quantity, 0);
+export const cartTotal = (c: Cart) => c.lines.reduce((s, l) => s + l.price * l.quantity, 0);
+
+export const inr = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const STATUS_LABEL: Record<string, string> = {
   PENDING_VALIDATION: "Checking order",

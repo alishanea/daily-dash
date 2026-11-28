@@ -9,6 +9,7 @@ export interface User {
   role: Role;
   status: "active" | "disabled";
   merchantId?: string; // merchant staff only
+  email?: string;
   createdAt: string;
 }
 
@@ -22,6 +23,14 @@ export interface CustomerAddress {
   coordinates: Coordinates;
   deliveryInstructions: string;
   isDefault: boolean;
+  // Structured parts (address = composed single line kept for riders/admin)
+  name?: string;
+  phone?: string;
+  house?: string;
+  area?: string;
+  city?: string;
+  pin?: string;
+  state?: string;
 }
 
 export interface ServiceZone {
@@ -78,6 +87,8 @@ export interface Product {
   id: string;
   merchantId: string;
   externalProductId: string;
+  handle?: string; // product page handle; several variants share one handle
+  variantLabel?: string; // e.g. "Half" for food sizes
   sku: string;
   name: string;
   description: string;
@@ -164,6 +175,7 @@ export interface Order {
   integrationState: "not_sent" | "pending" | "acknowledged" | "failed" | "fallback_queue";
   idempotencyKey: string;
   deliveryOtp: string;
+  note?: string; // customer's order note
   rejectReason?: string;
   cancelReason?: string;
   settlementStatus: "unsettled" | "settled";
@@ -292,4 +304,6 @@ export interface DB {
   otps: OtpRequest[];
   productReports: ProductReport[];
   supportContact: { phone: string; whatsapp: string; email: string };
+  newsletter?: { email: string; createdAt: string }[];
+  contactMessages?: { id: string; name: string; email: string; phone: string; message: string; createdAt: string }[];
 }

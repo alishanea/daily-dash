@@ -1,1 +1,1 @@
-{"name":"DailyDash","short_name":"DailyDash","start_url":"/","display":"standalone","background_color":"#f6f7f5","theme_color":"#0d7a4b","icons":[{"src":"/favicon.ico","sizes":"48x48","type":"image/x-icon"}]}
+{"name":"DailyDash","short_name":"DailyDash","description":"Groceries and freshly cooked food, delivered to your door.","start_url":"/","scope":"/","display":"standalone","background_color":"#ffffff","theme_color":"#0E6B3B","icons":[{"src":"/favicon.ico","sizes":"48x48","type":"image/x-icon"}]}

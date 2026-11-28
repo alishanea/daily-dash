@@ -39,6 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-data/
+/data/
 
 !.env.example
+
+# Local tool settings and the large rebuild pack
+/.claude/
+/rebuild-spec/
+/DailyDash-Rebuild-Spec.zip

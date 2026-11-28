@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import Header from "@/components/Header";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "DailyDash — Kelakam groceries & food delivery",
-  description: "Order from your local supermarket and restaurant in Kelakam, delivered fast.",
+  title: "DailyDash: Groceries & Food Delivered",
+  description:
+    "Order groceries and freshly cooked food from Day2Day Supermarket and Maakku's Grillex. Shop prices, easy ordering and cash on delivery.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "DailyDash", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#0d7a4b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0E6B3B", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <Header />
-        <main className="container page">{children}</main>
-      </body>
+    <html lang="en" className={inter.variable}>
+      <body>{children}</body>
     </html>
   );
 }
